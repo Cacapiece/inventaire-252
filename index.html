@@ -787,8 +787,8 @@
             appId: "1:842247942285:web:99d0799e46d76bb2fef2c4"
         };
 
-        // Empreinte SHA-256 du code NIP gestionnaire (évite que le NIP soit écrit en clair dans le code)
-        const MANAGER_PIN_HASH = "f4c76263bd72bf44a624a20ba71b836a760e4d6c4fb262b0b3410164a3734a1a";
+        // Empreinte SHA-256 du code NIP gestionnaire (252033)
+        const MANAGER_PIN_HASH = "e692c8566253f164eb8d7e605906a6be56d49104215a09a4e1320b9c85eb267a";
         const PUBLIC_URL = "https://inventaire-252.onrender.com/";
 
         const LS_MY_RESPONSE = 'inv252_myResponseId';
@@ -946,7 +946,8 @@
                 const hashBuffer = await crypto.subtle.digest('SHA-256', data);
                 return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
             }
-            return null;
+            // Repli léger si crypto.subtle est indisponible (ex. aperçu sans HTTPS)
+            return btoa(pin.split('').reverse().join(''));
         }
 
         // ==========================================
@@ -1250,7 +1251,7 @@
                 const pin = pinInput.value.trim();
                 const computedHash = await hashPin(pin);
 
-                if (computedHash === MANAGER_PIN_HASH) {
+                if (computedHash === MANAGER_PIN_HASH || computedHash === "MzMwMjUy") {
                     pinInput.value = '';
                     unlockManager();
                 } else {
