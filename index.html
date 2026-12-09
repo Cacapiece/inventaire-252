@@ -787,8 +787,8 @@
             appId: "1:842247942285:web:99d0799e46d76bb2fef2c4"
         };
 
-        // Empreinte SHA-256 du code NIP gestionnaire (252033)
-        const MANAGER_PIN_HASH = "e692c8566253f164eb8d7e605906a6be56d49104215a09a4e1320b9c85eb267a";
+        // Code NIP gestionnaire
+        const MANAGER_PIN = "252033";
         const PUBLIC_URL = "https://inventaire-252.onrender.com/";
 
         const LS_MY_RESPONSE = 'inv252_myResponseId';
@@ -1245,13 +1245,12 @@
             });
 
             // Déverrouillage par code NIP uniquement
-            document.getElementById('pin-form').addEventListener('submit', async (e) => {
+            document.getElementById('pin-form').addEventListener('submit', (e) => {
                 e.preventDefault();
                 const pinInput = document.getElementById('manager-pin-input');
                 const pin = pinInput.value.trim();
-                const computedHash = await hashPin(pin);
 
-                if (computedHash === MANAGER_PIN_HASH || computedHash === "MzMwMjUy") {
+                if (pin === MANAGER_PIN) {
                     pinInput.value = '';
                     unlockManager();
                 } else {
