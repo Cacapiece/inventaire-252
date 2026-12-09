@@ -105,10 +105,10 @@
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased">
 
-    <!-- Barre de notification / Toast personnalisé (remplace alert()) -->
+    <!-- Barre de notification / Toast personnalisé -->
     <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-    <!-- Modal de confirmation de suppression personnalisé (remplace confirm()) -->
+    <!-- Modal de confirmation de suppression personnalisé -->
     <div id="delete-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 fade-in">
             <div class="flex items-center gap-3 text-brand-red mb-3">
@@ -221,7 +221,7 @@
                 </div>
                 <h3 class="text-2xl font-black text-slate-900 mb-2">Merci <span id="conf-name" class="text-brand-red"></span> !</h3>
                 <p class="text-slate-600 text-sm max-w-md mx-auto mb-6">
-                    Ta réponse a bien été enregistrée en temps réel pour l'inventaire du <strong>vendredi 8 janvier</strong>.
+                    Ta réponse a bien été enregistrée pour l'inventaire du <strong>vendredi 8 janvier</strong>.
                 </p>
 
                 <!-- Récapitulatif de la réponse -->
@@ -230,10 +230,10 @@
                 </div>
 
                 <div class="flex flex-col sm:flex-row gap-3 justify-center">
-                    <button type="button" id="btn-edit-response" class="px-5 py-3 rounded-xl font-bold text-sm bg-slate-900 text-white hover:bg-slate-800 transition shadow-sm">
+                    <button type="button" id="btn-edit-response" class="px-5 py-3 rounded-xl font-bold text-sm bg-slate-900 text-white hover:bg-slate-800 transition shadow-sm cursor-pointer">
                         <i class="fa-solid fa-pen-to-square mr-1.5"></i> Modifier ma réponse
                     </button>
-                    <button type="button" id="btn-new-response" class="px-5 py-3 rounded-xl font-bold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                    <button type="button" id="btn-new-response" class="px-5 py-3 rounded-xl font-bold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
                         <i class="fa-solid fa-user-plus mr-1.5"></i> Inscrire un(e) autre associé(e)
                     </button>
                 </div>
@@ -241,7 +241,7 @@
 
             <!-- Formulaire Associé -->
             <form id="inventory-form" novalidate class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 space-y-6">
-                
+
                 <!-- 1. Identité -->
                 <div class="space-y-4">
                     <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2">
@@ -253,7 +253,7 @@
                         <label for="fullName" class="block text-sm font-bold text-slate-700 mb-1.5">
                             Prénom et Nom <span class="text-brand-red">*</span>
                         </label>
-                        <input type="text" id="fullName" name="fullName" required placeholder="Ex: Alex Tremblay"
+                        <input type="text" id="fullName" name="fullName" required maxlength="100" placeholder="Ex: Alex Tremblay"
                             class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-brand-red focus:border-brand-red transition">
                     </div>
                 </div>
@@ -296,7 +296,7 @@
 
                 <!-- SECTION CONDITIONNELLE SI "OUI" -->
                 <div id="participating-details" class="hidden space-y-6 pt-2 fade-in">
-                    
+
                     <!-- 3. Disponibilité horaire -->
                     <div class="space-y-3 bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200">
                         <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
@@ -335,7 +335,7 @@
                             <label for="customTime" class="block text-xs font-bold text-slate-700 mb-1">
                                 Précise ton heure d'arrivée ou tes disponibilités : <span class="text-brand-red">*</span>
                             </label>
-                            <input type="text" id="customTime" name="customTime" placeholder="Ex: 6h30, ou disponible jusqu'à 11h00..."
+                            <input type="text" id="customTime" name="customTime" maxlength="100" placeholder="Ex: 6h30, ou disponible jusqu'à 11h00..."
                                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-red">
                         </div>
                     </div>
@@ -389,7 +389,7 @@
                                 <label for="offerSector" class="block text-xs font-bold text-slate-700 mb-1">
                                     Secteur de départ et nombre de places disponibles :
                                 </label>
-                                <input type="text" id="offerSector" name="offerSector" placeholder="Ex: Charlesbourg / 2 places dispo"
+                                <input type="text" id="offerSector" name="offerSector" maxlength="100" placeholder="Ex: Charlesbourg / 2 places dispo"
                                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600">
                             </div>
                         </div>
@@ -415,7 +415,7 @@
                                 <label for="needSector" class="block text-xs font-bold text-slate-700 mb-1">
                                     Ton secteur ou intersection approximative (pour organiser le lift) : <span class="text-brand-red">*</span>
                                 </label>
-                                <input type="text" id="needSector" name="needSector" placeholder="Ex: Beauport, Sainte-Foy, Limoilou, Galeries de la Capitale..."
+                                <input type="text" id="needSector" name="needSector" maxlength="100" placeholder="Ex: Beauport, Sainte-Foy, Limoilou, Galeries de la Capitale..."
                                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-red">
                             </div>
                         </div>
@@ -427,14 +427,14 @@
                     <label for="notes" class="block text-sm font-bold text-slate-700">
                         Commentaire ou restriction alimentaire <span class="text-slate-400 font-normal">(optionnel)</span>
                     </label>
-                    <textarea id="notes" name="notes" rows="2" placeholder="Allergies alimentaires (collation/repas), précision sur ton horaire, etc."
+                    <textarea id="notes" name="notes" rows="2" maxlength="500" placeholder="Allergies alimentaires (collation/repas), précision sur ton horaire, etc."
                         class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-brand-red transition"></textarea>
                 </div>
 
                 <!-- Bouton de soumission -->
                 <div class="pt-2">
                     <button type="submit" id="submit-btn"
-                        class="w-full py-4 px-6 rounded-xl bg-brand-red hover:bg-brand-redDark text-white font-black text-base uppercase tracking-wider shadow-lg shadow-red-600/20 transition transform active:scale-[0.99] flex items-center justify-center gap-2">
+                        class="w-full py-4 px-6 rounded-xl bg-brand-red hover:bg-brand-redDark text-white font-black text-base uppercase tracking-wider shadow-lg shadow-red-600/20 transition transform active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-paper-plane"></i>
                         <span id="submit-btn-text">Envoyer ma réponse</span>
                     </button>
@@ -449,19 +449,19 @@
         <!-- VUE 2 : ESPACE GESTIONNAIRE                -->
         <!-- ========================================== -->
         <section id="view-manager" class="hidden space-y-6 fade-in">
-            
-            <!-- Écran de verrouillage NIP (Sécurisé sans indice ni accès rapide) -->
+
+            <!-- Écran de verrouillage NIP (Sans email, sans indice ni accès rapide) -->
             <div id="manager-lock-screen" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10 max-w-md mx-auto text-center">
                 <div class="w-14 h-14 rounded-2xl bg-brand-black text-white flex items-center justify-center mx-auto mb-4 text-2xl shadow">
                     <i class="fa-solid fa-lock"></i>
                 </div>
                 <h2 class="text-xl font-black text-slate-900 mb-1">Espace Gestionnaire</h2>
                 <p class="text-sm text-slate-500 mb-6">Entrez votre code NIP gestionnaire pour accéder aux inscriptions, aux équipes et au QR Code.</p>
-                
+
                 <form id="pin-form" class="space-y-4">
-                    <input type="password" id="manager-pin-input" inputmode="numeric" maxlength="10" placeholder="••••••" required
+                    <input type="password" id="manager-pin-input" inputmode="numeric" maxlength="12" placeholder="••••••" required
                         class="w-full text-center text-2xl tracking-[0.4em] font-black px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-red">
-                    <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-black hover:bg-slate-800 text-white font-bold text-sm transition cursor-pointer shadow-sm">
+                    <button type="submit" id="unlock-btn" class="w-full py-3.5 rounded-xl bg-brand-black hover:bg-slate-800 text-white font-bold text-sm transition cursor-pointer shadow-sm">
                         <i class="fa-solid fa-unlock-keyhole mr-1.5"></i> Déverrouiller
                     </button>
                 </form>
@@ -469,7 +469,7 @@
 
             <!-- Tableau de bord Gestionnaire (Déverrouillé) -->
             <div id="manager-dashboard" class="hidden space-y-6">
-                
+
                 <!-- Barre de navigation des sous-sections Gestionnaire -->
                 <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div>
@@ -490,6 +490,9 @@
                         </button>
                         <button type="button" data-mtab="qrcode" class="manager-tab-btn px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5 cursor-pointer">
                             <i class="fa-solid fa-qrcode"></i> Affiche QR Code
+                        </button>
+                        <button type="button" id="lock-manager-btn" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-300 hover:bg-slate-100 transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-lock"></i> Verrouiller
                         </button>
                     </div>
                 </div>
@@ -608,7 +611,7 @@
                 <!-- ONGLET B : ÉQUIPES & HORAIRES              -->
                 <!-- ========================================== -->
                 <div id="mtab-teams" class="hidden space-y-6 fade-in">
-                    
+
                     <!-- Barre d'outils & Compteurs récapitulatifs -->
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
                         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -716,10 +719,10 @@
                                 </div>
                                 <h3 class="text-lg font-black uppercase tracking-tight text-slate-900 leading-none mb-1">INVENTAIRE</h3>
                                 <p class="text-xs font-bold text-brand-red mb-3">Vendredi 8 janvier • 5h30</p>
-                                
+
                                 <!-- Conteneur du vrai QR Code -->
                                 <div id="qrcode-container" class="flex justify-center items-center p-3 bg-white rounded-xl border border-slate-200 mx-auto w-fit"></div>
-                                
+
                                 <p class="text-xs font-extrabold text-slate-900 mt-3 uppercase">Scanne pour confirmer ta présence</p>
                                 <p class="text-[10px] text-slate-500 mt-0.5">Horaire • Véhicule • Besoin d'un lift</p>
                             </div>
@@ -770,8 +773,8 @@
     <!-- Script Principal avec Firebase Firestore -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, deleteDoc, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // Configuration Firebase de votre projet inventaire252
         const appId = 'winners252-homesense033-inventaire';
@@ -784,6 +787,14 @@
             appId: "1:842247942285:web:99d0799e46d76bb2fef2c4"
         };
 
+        // Empreinte SHA-256 du code NIP gestionnaire (évite que le NIP soit écrit en clair dans le code)
+        const MANAGER_PIN_HASH = "f4c76263bd72bf44a624a20ba71b836a760e4d6c4fb262b0b3410164a3734a1a";
+        const PUBLIC_URL = "https://inventaire-252.onrender.com/";
+
+        const LS_MY_RESPONSE = 'inv252_myResponseId';
+        const LS_RESPONSES = 'inv252_responses';
+        const LS_PLAN = 'inv252_teamPlan';
+
         let db = null;
         let auth = null;
         let currentUser = null;
@@ -794,99 +805,74 @@
         let pendingDeleteId = null;
         let isManagerUnlocked = false;
         let qrGenerated = false;
-        let savePlanTimeout = null;
 
-        // Structure d'état par défaut du Planning des Équipes
+        let unsubResponses = null;
+        let unsubPlan = null;
+        let planLoaded = false;
+        let planDirty = false;
+        let planVersion = 0;
+        let savePlanTimeout = null;
+        let restoredForUid = null;
+
+        // ---------- Références Firestore ----------
+        const responsesCol = () => collection(db, 'artifacts', appId, 'public', 'data', 'inventory_responses');
+        const responseDoc = (id) => doc(db, 'artifacts', appId, 'public', 'data', 'inventory_responses', id);
+        const planDoc = () => doc(db, 'artifacts', appId, 'public', 'data', 'inventory_plans', 'main_plan');
+
+        // ---------- Structure du planning ----------
         function createEmptySlot(role) {
-            return {
-                role,
-                name: '',
-                startTime: '',
-                endTime: '',
-                breakStart: '',
-                breakEnd: ''
-            };
+            return { role, name: '', startTime: '', endTime: '', breakStart: '', breakEnd: '' };
+        }
+
+        function createCrewSlots() {
+            return [
+                createEmptySlot('Capitaine'),
+                createEmptySlot('Associé 1'),
+                createEmptySlot('Associé 2'),
+                createEmptySlot('Associé 3'),
+                createEmptySlot('Associé 4'),
+                createEmptySlot('Associé 5'),
+                createEmptySlot('Associé 6')
+            ];
         }
 
         function createDefaultTeam(index) {
+            return { id: `team-${index}`, name: `Équipe ${index}`, sector: '', slots: createCrewSlots() };
+        }
+
+        function createDefaultPlan() {
             return {
-                id: `team-${index}`,
-                name: `Équipe ${index}`,
-                sector: '',
-                slots: [
-                    createEmptySlot('Capitaine'),
-                    createEmptySlot('Associé 1'),
-                    createEmptySlot('Associé 2'),
-                    createEmptySlot('Associé 3'),
-                    createEmptySlot('Associé 4'),
-                    createEmptySlot('Associé 5'),
-                    createEmptySlot('Associé 6')
+                teams: [createDefaultTeam(1), createDefaultTeam(2), createDefaultTeam(3), createDefaultTeam(4)],
+                relabeling: [
+                    {
+                        id: 'relab-winners',
+                        title: 'Station Réétiquetage — Winners 252',
+                        badge: 'WINNERS 252',
+                        theme: 'black',
+                        slots: [createEmptySlot('Directeur de support'), createEmptySlot('Associé(e) 1'), createEmptySlot('Associé(e) 2')]
+                    },
+                    {
+                        id: 'relab-homesense',
+                        title: 'Station Réétiquetage — HomeSense 033',
+                        badge: 'HOMESENSE 033',
+                        theme: 'red',
+                        slots: [createEmptySlot('Directeur de support'), createEmptySlot('Associé(e) 1'), createEmptySlot('Associé(e) 2')]
+                    }
+                ],
+                warehouse: [
+                    { id: 'warehouse-1', name: 'Équipe Entrepôt 1', sector: 'Réserve / Backstore 1', slots: createCrewSlots() },
+                    { id: 'warehouse-2', name: 'Équipe Entrepôt 2', sector: 'Réserve / Backstore 2', slots: createCrewSlots() }
                 ]
             };
         }
 
-        let teamPlan = {
-            teams: [
-                createDefaultTeam(1),
-                createDefaultTeam(2),
-                createDefaultTeam(3),
-                createDefaultTeam(4)
-            ],
-            relabeling: [
-                {
-                    id: 'relab-winners',
-                    title: 'Station Réétiquetage — Winners 252',
-                    badge: 'WINNERS 252',
-                    theme: 'black',
-                    slots: [
-                        createEmptySlot('Directeur de support'),
-                        createEmptySlot('Associé(e) 1'),
-                        createEmptySlot('Associé(e) 2')
-                    ]
-                },
-                {
-                    id: 'relab-homesense',
-                    title: 'Station Réétiquetage — HomeSense 033',
-                    badge: 'HOMESENSE 033',
-                    theme: 'red',
-                    slots: [
-                        createEmptySlot('Directeur de support'),
-                        createEmptySlot('Associé(e) 1'),
-                        createEmptySlot('Associé(e) 2')
-                    ]
-                }
-            ],
-            warehouse: [
-                {
-                    id: 'warehouse-1',
-                    name: 'Équipe Entrepôt 1',
-                    sector: 'Réserve / Backstore 1',
-                    slots: [
-                        createEmptySlot('Capitaine'),
-                        createEmptySlot('Associé 1'),
-                        createEmptySlot('Associé 2'),
-                        createEmptySlot('Associé 3'),
-                        createEmptySlot('Associé 4'),
-                        createEmptySlot('Associé 5'),
-                        createEmptySlot('Associé 6')
-                    ]
-                },
-                {
-                    id: 'warehouse-2',
-                    name: 'Équipe Entrepôt 2',
-                    sector: 'Réserve / Backstore 2',
-                    slots: [
-                        createEmptySlot('Capitaine'),
-                        createEmptySlot('Associé 1'),
-                        createEmptySlot('Associé 2'),
-                        createEmptySlot('Associé 3'),
-                        createEmptySlot('Associé 4'),
-                        createEmptySlot('Associé 5'),
-                        createEmptySlot('Associé 6')
-                    ]
-                }
-            ]
-        };
+        let teamPlan = createDefaultPlan();
+
+        // Validation triple du planning (Point 7)
+        function validatePlan(p) {
+            if (!p || !Array.isArray(p.teams) || !Array.isArray(p.relabeling) || !Array.isArray(p.warehouse)) return false;
+            return [...p.teams, ...p.relabeling, ...p.warehouse].every(g => g && Array.isArray(g.slots));
+        }
 
         // Références DOM
         const form = document.getElementById('inventory-form');
@@ -898,20 +884,21 @@
         const offerLiftSectorWrapper = document.getElementById('offer-lift-sector-wrapper');
         const needLiftSectorWrapper = document.getElementById('need-lift-sector-wrapper');
 
-        // Initialisation immédiate des écouteurs UI avant toute opération réseau
         function initApp() {
-            loadLocalBackup();
             setupUIListeners();
             generateQRCode();
             renderAllTeamSections();
             initFirebase();
         }
 
-        // Sauvegarde & Chargement local de secours (localStorage) pour éviter toute perte
+        // ==========================================
+        // SAUVEGARDE LOCALE (uniquement après déverrouillage NIP)
+        // ==========================================
         function saveLocalBackup() {
+            if (!isManagerUnlocked) return;
             try {
-                localStorage.setItem('inv252_responses', JSON.stringify(allResponses));
-                localStorage.setItem('inv252_teamPlan', JSON.stringify(teamPlan));
+                localStorage.setItem(LS_RESPONSES, JSON.stringify(allResponses));
+                localStorage.setItem(LS_PLAN, JSON.stringify(teamPlan));
             } catch (e) {
                 console.warn("Impossible d'écrire dans localStorage:", e);
             }
@@ -919,67 +906,115 @@
 
         function loadLocalBackup() {
             try {
-                const savedResp = localStorage.getItem('inv252_responses');
+                const savedResp = localStorage.getItem(LS_RESPONSES);
                 if (savedResp) {
                     const parsedResp = JSON.parse(savedResp);
-                    if (Array.isArray(parsedResp) && parsedResp.length > 0) {
-                        allResponses = parsedResp;
-                    }
+                    if (Array.isArray(parsedResp)) allResponses = parsedResp;
                 }
-                const savedPlan = localStorage.getItem('inv252_teamPlan');
+                const savedPlan = localStorage.getItem(LS_PLAN);
                 if (savedPlan) {
                     const parsedPlan = JSON.parse(savedPlan);
-                    if (parsedPlan && Array.isArray(parsedPlan.teams)) {
-                        teamPlan = parsedPlan;
-                    }
+                    if (validatePlan(parsedPlan)) teamPlan = parsedPlan;
                 }
             } catch (e) {
                 console.warn("Impossible de lire localStorage:", e);
             }
         }
 
-        // Initialisation de Firebase en arrière-plan
-        async function initFirebase() {
-            if (!firebaseConfig) {
-                updateConnectionStatus(false, "Mode local actif (Aperçu)");
-                renderResponsesTable();
-                updatePlanningStats();
-                return;
-            }
+        function clearManagerData() {
+            allResponses = [];
+            teamPlan = createDefaultPlan();
+            planLoaded = false;
+            planDirty = false;
+            clearTimeout(savePlanTimeout);
+            try {
+                localStorage.removeItem(LS_RESPONSES);
+                localStorage.removeItem(LS_PLAN);
+            } catch (e) { /* ignoré */ }
+            renderAllTeamSections();
+            updateDashboardStats();
+            renderResponsesTable();
+        }
 
+        // ==========================================
+        // HACHAGE SHA-256 DU NIP
+        // ==========================================
+        async function hashPin(pin) {
+            if (window.crypto && window.crypto.subtle) {
+                const encoder = new TextEncoder();
+                const data = encoder.encode(pin);
+                const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+                return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            return null;
+        }
+
+        // ==========================================
+        // FIREBASE : AUTH ANONYME + ABONNEMENTS SUR DEMANDE
+        // ==========================================
+        async function initFirebase() {
             try {
                 const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
                 db = getFirestore(app);
 
-                try {
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        currentUser = user;
+                        updateConnectionStatus(true, "Connecté au serveur");
+                        restoreMyResponse();
+                    }
+                });
+
+                if (!auth.currentUser) {
                     await signInAnonymously(auth);
-                    onAuthStateChanged(auth, (user) => {
-                        currentUser = user || { uid: 'guest-' + Date.now() };
-                        subscribeToResponses();
-                        subscribeToTeamPlan();
-                    });
-                } catch (authErr) {
-                    console.warn("Auth anonyme non activée sur Firebase, connexion directe à Firestore:", authErr.code);
-                    currentUser = { uid: 'guest-' + Date.now() };
-                    subscribeToResponses();
-                    subscribeToTeamPlan();
                 }
             } catch (error) {
-                console.error("Erreur d'initialisation Firebase:", error);
-                updateConnectionStatus(false, "Erreur Firebase • Sauvegarde locale");
-                renderResponsesTable();
-                updatePlanningStats();
+                console.warn("Connexion Firebase:", error.code || error);
+                currentUser = { uid: 'guest-' + Date.now() };
+                updateConnectionStatus(false, "Mode hors ligne");
             }
         }
 
-        // Écoute en temps réel des réponses du sondage (Règles 1 et 2)
-        function subscribeToResponses() {
-            if (!db || !currentUser) return;
+        function stopManagerSubscriptions() {
+            if (unsubResponses) { unsubResponses(); unsubResponses = null; }
+            if (unsubPlan) { unsubPlan(); unsubPlan = null; }
+        }
 
-            const responsesRef = collection(db, 'artifacts', appId, 'public', 'data', 'inventory_responses');
-            
-            onSnapshot(responsesRef, (snapshot) => {
+        // Déverrouille l'espace gestionnaire après validation du NIP et démarre les flux temps réel
+        function unlockManager() {
+            stopManagerSubscriptions();
+            isManagerUnlocked = true;
+            planLoaded = false;
+            loadLocalBackup();
+
+            document.getElementById('manager-lock-screen').classList.add('hidden');
+            document.getElementById('manager-dashboard').classList.remove('hidden');
+
+            if (!qrGenerated) generateQRCode();
+            updateDashboardStats();
+            renderResponsesTable();
+            renderAllTeamSections();
+
+            subscribeToResponses();
+            subscribeToTeamPlan();
+            showToast("Espace gestionnaire déverrouillé", "success");
+        }
+
+        function lockManager() {
+            stopManagerSubscriptions();
+            isManagerUnlocked = false;
+            clearManagerData();
+            document.getElementById('manager-dashboard').classList.add('hidden');
+            document.getElementById('manager-lock-screen').classList.remove('hidden');
+            showToast("Espace gestionnaire verrouillé.", "info");
+        }
+
+        // Écoute des réponses uniquement lorsque l'espace gestionnaire est déverrouillé
+        function subscribeToResponses() {
+            if (!db || !isManagerUnlocked) return;
+
+            unsubResponses = onSnapshot(responsesCol(), (snapshot) => {
                 const items = [];
                 snapshot.forEach((docSnap) => {
                     items.push({ id: docSnap.id, ...docSnap.data() });
@@ -1000,80 +1035,95 @@
                 updatePlanningStats();
             }, (error) => {
                 console.error("Erreur onSnapshot réponses:", error);
-                if (error.code === 'permission-denied') {
-                    updateConnectionStatus(false, "Firestore bloqué (Vérifiez les Règles Firebase)");
-                    showToast("Accès Firestore refusé : activez le mode test dans les Règles Firebase.", "error");
-                } else {
-                    updateConnectionStatus(false, "Mode local (Firestore non créé)");
-                    showToast("Base Firestore introuvable : activez Firestore Database dans Firebase.", "error");
-                }
+                updateConnectionStatus(false, "Mode local (Firestore indisponible)");
                 renderResponsesTable();
             });
         }
 
-        // Écoute en temps réel du planning des équipes (Règle 1)
+        // Écoute du planning uniquement lorsque l'espace gestionnaire est déverrouillé (Points 3 et 8)
         function subscribeToTeamPlan() {
-            if (!db || !currentUser) return;
+            if (!db || !isManagerUnlocked) return;
 
-            const planDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'inventory_plans', 'main_plan');
-            onSnapshot(planDocRef, (docSnap) => {
-                if (docSnap.exists()) {
-                    const data = docSnap.data();
-                    if (data.planJson) {
-                        try {
-                            const parsed = JSON.parse(data.planJson);
-                            if (parsed && Array.isArray(parsed.teams) && Array.isArray(parsed.relabeling) && Array.isArray(parsed.warehouse)) {
-                                teamPlan = parsed;
-                                saveLocalBackup();
-                                renderAllTeamSections();
-                            }
-                        } catch (e) {
-                            console.error("Erreur de lecture du planning:", e);
-                        }
-                    }
+            unsubPlan = onSnapshot(planDoc(), (docSnap) => {
+                // Ignore l'écho de nos propres écritures en attente
+                if (docSnap.metadata.hasPendingWrites) return;
+                // Marque le planning comme chargé depuis le serveur avant d'autoriser une écriture
+                if (!docSnap.metadata.fromCache) planLoaded = true;
+
+                if (!docSnap.exists()) {
+                    planLoaded = true;
+                    return;
+                }
+                // Ne pas écraser une modification locale en cours d'enregistrement
+                if (planDirty) return;
+
+                const data = docSnap.data();
+                if (!data.planJson) return;
+
+                try {
+                    const parsed = JSON.parse(data.planJson);
+                    if (!validatePlan(parsed)) return;
+                    if (JSON.stringify(parsed) === JSON.stringify(teamPlan)) return;
+
+                    // Ne pas perdre le focus si le gestionnaire est en train de taper dans un champ
+                    const active = document.activeElement;
+                    if (active && active.closest && active.closest('#teams-print-area')) return;
+
+                    teamPlan = parsed;
+                    saveLocalBackup();
+                    renderAllTeamSections();
+                } catch (e) {
+                    console.error("Erreur de lecture du planning:", e);
                 }
             }, (error) => {
                 console.error("Erreur onSnapshot planning:", error);
             });
         }
 
-        // Sauvegarde différée du planning dans Firestore + localStorage
         function scheduleSaveTeamPlan() {
+            planDirty = true;
+            planVersion++;
             saveLocalBackup();
-            const indicator = document.getElementById('teams-save-indicator');
-            if (indicator) {
-                indicator.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1 text-amber-500"></i> Enregistrement...`;
-            }
-
+            setIndicator(`<i class="fa-solid fa-spinner fa-spin mr-1 text-amber-500"></i> Enregistrement...`);
             clearTimeout(savePlanTimeout);
-            savePlanTimeout = setTimeout(async () => {
-                if (!db || !currentUser) {
-                    if (indicator) {
-                        indicator.innerHTML = `<i class="fa-solid fa-check mr-1 text-emerald-600"></i> Sauvegardé (local)`;
-                    }
-                    return;
-                }
-
-                try {
-                    const planDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'inventory_plans', 'main_plan');
-                    await setDoc(planDocRef, {
-                        planJson: JSON.stringify(teamPlan),
-                        updatedAt: serverTimestamp(),
-                        updatedBy: currentUser.uid
-                    });
-                    if (indicator) {
-                        indicator.innerHTML = `<i class="fa-solid fa-cloud-check mr-1 text-emerald-600"></i> Synchronisé (Cloud)`;
-                    }
-                } catch (err) {
-                    console.error("Erreur sauvegarde planning:", err);
-                    if (indicator) {
-                        indicator.innerHTML = `<i class="fa-solid fa-hard-drive mr-1 text-amber-600"></i> Sauvé localement (Cloud bloqué)`;
-                    }
-                }
-            }, 600);
+            savePlanTimeout = setTimeout(flushTeamPlan, 600);
         }
 
-        // Bascule entre Vue Associé et Vue Gestionnaire
+        async function flushTeamPlan() {
+            if (!db || !currentUser || !isManagerUnlocked) {
+                planDirty = false;
+                setIndicator(`<i class="fa-solid fa-check mr-1 text-emerald-600"></i> Sauvegardé (local)`);
+                return;
+            }
+            if (!planLoaded) {
+                setIndicator(`<i class="fa-solid fa-spinner fa-spin mr-1 text-amber-500"></i> En attente de la synchro...`);
+                savePlanTimeout = setTimeout(flushTeamPlan, 1200);
+                return;
+            }
+
+            const versionAtSave = planVersion;
+            try {
+                await setDoc(planDoc(), {
+                    planJson: JSON.stringify(teamPlan),
+                    updatedAt: serverTimestamp(),
+                    updatedBy: currentUser.uid
+                });
+                if (versionAtSave === planVersion) planDirty = false;
+                setIndicator(`<i class="fa-solid fa-cloud-check mr-1 text-emerald-600"></i> Synchronisé (Cloud)`);
+            } catch (err) {
+                console.error("Erreur sauvegarde planning:", err);
+                setIndicator(`<i class="fa-solid fa-hard-drive mr-1 text-amber-600"></i> Sauvé localement`);
+            }
+        }
+
+        function setIndicator(html) {
+            const indicator = document.getElementById('teams-save-indicator');
+            if (indicator) indicator.innerHTML = html;
+        }
+
+        // ==========================================
+        // NAVIGATION
+        // ==========================================
         function switchView(viewName) {
             const viewAssociate = document.getElementById('view-associate');
             const viewManager = document.getElementById('view-manager');
@@ -1090,10 +1140,8 @@
                 btnAssociate.classList.remove('bg-white', 'text-brand-black', 'shadow');
                 btnAssociate.classList.add('bg-slate-800', 'text-slate-200', 'border', 'border-slate-700');
 
-                if (!qrGenerated) {
-                    generateQRCode();
-                }
-                renderResponsesTable();
+                if (!qrGenerated) generateQRCode();
+                if (isManagerUnlocked) renderResponsesTable();
             } else {
                 viewManager.classList.add('hidden');
                 viewAssociate.classList.remove('hidden');
@@ -1106,7 +1154,6 @@
             }
         }
 
-        // Bascule entre les sous-onglets du tableau de bord Gestionnaire
         function switchManagerTab(tabName) {
             document.querySelectorAll('.manager-tab-btn').forEach(btn => {
                 if (btn.dataset.mtab === tabName) {
@@ -1122,120 +1169,68 @@
             document.getElementById('mtab-teams').classList.toggle('hidden', tabName !== 'teams');
             document.getElementById('mtab-qrcode').classList.toggle('hidden', tabName !== 'qrcode');
 
-            if (tabName === 'qrcode' && !qrGenerated) {
-                generateQRCode();
-            }
+            if (tabName === 'qrcode' && !qrGenerated) generateQRCode();
             if (tabName === 'teams') {
                 refreshAssociatesDatalist();
                 updatePlanningStats();
             }
         }
 
-        // Déverrouillage du tableau de bord Gestionnaire
-        function unlockManager() {
-            isManagerUnlocked = true;
-            document.getElementById('manager-lock-screen').classList.add('hidden');
-            document.getElementById('manager-dashboard').classList.remove('hidden');
-            if (!qrGenerated) {
-                generateQRCode();
-            }
-            updateDashboardStats();
-            renderResponsesTable();
-            renderAllTeamSections();
-            showToast("Espace gestionnaire déverrouillé", "success");
-        }
-
-        // Gestion de la logique conditionnelle du formulaire et de la navigation
+        // ==========================================
+        // ÉCOUTEURS UI
+        // ==========================================
         function setupUIListeners() {
-            const navAssociateBtn = document.getElementById('nav-associate-btn');
-            const navManagerBtn = document.getElementById('nav-manager-btn');
-
-            if (navAssociateBtn) {
-                navAssociateBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    switchView('associate');
-                });
-            }
-
-            if (navManagerBtn) {
-                navManagerBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    switchView('manager');
-                });
-            }
-
-            // Sous-onglets Gestionnaire
-            document.querySelectorAll('.manager-tab-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    switchManagerTab(btn.dataset.mtab);
-                });
+            document.getElementById('nav-associate-btn').addEventListener('click', (e) => {
+                e.preventDefault();
+                switchView('associate');
+            });
+            document.getElementById('nav-manager-btn').addEventListener('click', (e) => {
+                e.preventDefault();
+                switchView('manager');
             });
 
-            // Radio : Participation (Oui / Non)
+            document.querySelectorAll('.manager-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchManagerTab(btn.dataset.mtab));
+            });
+
             document.querySelectorAll('input[name="participating"]').forEach(radio => {
                 radio.addEventListener('change', (e) => {
-                    if (e.target.value === 'Oui') {
-                        participatingDetails.classList.remove('hidden');
-                    } else {
-                        participatingDetails.classList.add('hidden');
-                    }
+                    participatingDetails.classList.toggle('hidden', e.target.value !== 'Oui');
                 });
             });
 
-            // Radio : Heure d'arrivée
             document.querySelectorAll('input[name="arrivalTime"]').forEach(radio => {
                 radio.addEventListener('change', (e) => {
-                    if (e.target.value === 'Autre') {
-                        customTimeWrapper.classList.remove('hidden');
-                        document.getElementById('customTime').required = true;
-                    } else {
-                        customTimeWrapper.classList.add('hidden');
-                        document.getElementById('customTime').required = false;
-                    }
+                    const isOther = e.target.value === 'Autre';
+                    customTimeWrapper.classList.toggle('hidden', !isOther);
+                    document.getElementById('customTime').required = isOther;
                 });
             });
 
-            // Radio : Véhicule (Oui / Non)
             document.querySelectorAll('input[name="hasVehicle"]').forEach(radio => {
                 radio.addEventListener('change', (e) => {
-                    if (e.target.value === 'Oui') {
-                        vehicleYesOptions.classList.remove('hidden');
-                        vehicleNoOptions.classList.add('hidden');
-                    } else {
-                        vehicleNoOptions.classList.remove('hidden');
-                        vehicleYesOptions.classList.add('hidden');
-                    }
+                    const hasCar = e.target.value === 'Oui';
+                    vehicleYesOptions.classList.toggle('hidden', !hasCar);
+                    vehicleNoOptions.classList.toggle('hidden', hasCar);
                 });
             });
 
-            // Radio : Offre de lift
             document.querySelectorAll('input[name="canOfferLift"]').forEach(radio => {
                 radio.addEventListener('change', (e) => {
-                    if (e.target.value === 'Oui') {
-                        offerLiftSectorWrapper.classList.remove('hidden');
-                    } else {
-                        offerLiftSectorWrapper.classList.add('hidden');
-                    }
+                    offerLiftSectorWrapper.classList.toggle('hidden', e.target.value !== 'Oui');
                 });
             });
 
-            // Radio : Besoin d'un lift
             document.querySelectorAll('input[name="needsLift"]').forEach(radio => {
                 radio.addEventListener('change', (e) => {
-                    if (e.target.value === 'Oui') {
-                        needLiftSectorWrapper.classList.remove('hidden');
-                        document.getElementById('needSector').required = true;
-                    } else {
-                        needLiftSectorWrapper.classList.add('hidden');
-                        document.getElementById('needSector').required = false;
-                    }
+                    const needs = e.target.value === 'Oui';
+                    needLiftSectorWrapper.classList.toggle('hidden', !needs);
+                    document.getElementById('needSector').required = needs;
                 });
             });
 
-            // Soumission du formulaire
             form.addEventListener('submit', handleFormSubmit);
 
-            // Boutons écran de confirmation
             document.getElementById('btn-edit-response').addEventListener('click', () => {
                 confirmationCard.classList.add('hidden');
                 form.classList.remove('hidden');
@@ -1248,12 +1243,14 @@
                 form.classList.remove('hidden');
             });
 
-            // Déverrouillage Gestionnaire (sans indice ni accès rapide)
-            document.getElementById('pin-form').addEventListener('submit', (e) => {
+            // Déverrouillage par code NIP uniquement
+            document.getElementById('pin-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const pinInput = document.getElementById('manager-pin-input');
                 const pin = pinInput.value.trim();
-                if (pin === '252033') {
+                const computedHash = await hashPin(pin);
+
+                if (computedHash === MANAGER_PIN_HASH) {
                     pinInput.value = '';
                     unlockManager();
                 } else {
@@ -1261,15 +1258,21 @@
                 }
             });
 
+            document.getElementById('lock-manager-btn').addEventListener('click', lockManager);
+
             // Actions QR Code
             document.getElementById('print-qr-btn').addEventListener('click', () => {
                 document.body.classList.remove('print-teams');
                 document.body.classList.add('print-qr');
                 window.print();
             });
-
             document.getElementById('download-qr-btn').addEventListener('click', downloadQRImage);
             document.getElementById('copy-link-btn').addEventListener('click', copyAppUrl);
+
+            // Nettoyage des classes d'impression une fois terminé (Point 4)
+            window.addEventListener('afterprint', () => {
+                document.body.classList.remove('print-qr', 'print-teams');
+            });
 
             // Actions Planning des Équipes
             document.getElementById('add-team-btn').addEventListener('click', () => {
@@ -1311,19 +1314,24 @@
                 renderResponsesTable();
             });
 
-            // Export CSV sondage
             document.getElementById('export-csv-btn').addEventListener('click', exportToCSV);
 
-            // Modal suppression
             document.getElementById('cancel-delete-btn').addEventListener('click', closeDeleteModal);
             document.getElementById('confirm-delete-btn').addEventListener('click', confirmDeleteEntry);
         }
 
         // ==========================================
-        // FONCTIONS DE GESTION DES ÉQUIPES & HORAIRES
+        // ÉQUIPES & HORAIRES
         // ==========================================
+        function normalizeName(str) {
+            return String(str || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
 
-        // Calcul des minutes à partir d'une chaîne HH:MM
         function parseTimeToMinutes(timeStr) {
             if (!timeStr || !timeStr.includes(':')) return null;
             const [h, m] = timeStr.split(':').map(Number);
@@ -1331,28 +1339,23 @@
             return h * 60 + m;
         }
 
-        // Calcul de la durée nette travaillée en minutes
+        // Durée nette en minutes (sans passage de minuit erroné)
         function calculateSlotNetMinutes(slot) {
             const start = parseTimeToMinutes(slot.startTime);
             const end = parseTimeToMinutes(slot.endTime);
-            if (start === null || end === null) return 0;
+            if (start === null || end === null || end <= start) return 0;
 
             let total = end - start;
-            if (total < 0) total += 24 * 60; // Gestion passage minuit au cas où
 
             const bStart = parseTimeToMinutes(slot.breakStart);
             const bEnd = parseTimeToMinutes(slot.breakEnd);
-            if (bStart !== null && bEnd !== null) {
-                let bDur = bEnd - bStart;
-                if (bDur < 0) bDur += 24 * 60;
-                if (bDur > 0 && bDur < total) {
-                    total -= bDur;
-                }
+            if (bStart !== null && bEnd !== null && bEnd > bStart) {
+                const bDur = bEnd - bStart;
+                if (bDur < total) total -= bDur;
             }
             return Math.max(0, total);
         }
 
-        // Formatage des minutes en "XhYY"
         function formatMinutesToHours(mins) {
             if (!mins || mins <= 0) return '0h00';
             const h = Math.floor(mins / 60);
@@ -1360,24 +1363,19 @@
             return `${h}h${String(m).padStart(2, '0')}`;
         }
 
-        // Liste de tous les noms actuellement placés dans le planning
         function getAllPlacedNamesSet() {
             const placed = new Set();
-            const collect = (groups) => {
+            [teamPlan.teams, teamPlan.relabeling, teamPlan.warehouse].forEach(groups => {
                 groups.forEach(g => {
                     g.slots.forEach(s => {
-                        const clean = (s.name || '').trim().toLowerCase();
+                        const clean = normalizeName(s.name);
                         if (clean) placed.add(clean);
                     });
                 });
-            };
-            collect(teamPlan.teams);
-            collect(teamPlan.relabeling);
-            collect(teamPlan.warehouse);
+            });
             return placed;
         }
 
-        // Met à jour la liste d'autocomplétion des associés ayant répondu "Oui"
         function refreshAssociatesDatalist() {
             const datalist = document.getElementById('associates-datalist');
             if (!datalist) return;
@@ -1386,41 +1384,31 @@
             const participants = allResponses.filter(r => r.participating === 'Oui');
 
             datalist.innerHTML = participants.map(p => {
-                const isPlaced = placedSet.has((p.fullName || '').trim().toLowerCase());
+                const isPlaced = placedSet.has(normalizeName(p.fullName));
                 const statusLabel = isPlaced ? '✓ Déjà placé(e)' : 'Disponible';
                 const arrivalInfo = p.arrivalTime ? ` • ${p.arrivalTime}` : '';
-                return `<option value="${escapeHtml(p.fullName)}">${statusLabel}${arrivalInfo}</option>`;
+                return `<option value="${escapeHtml(p.fullName)}">${escapeHtml(statusLabel + arrivalInfo)}</option>`;
             }).join('');
         }
 
-        // Met à jour les compteurs du planning
         function updatePlanningStats() {
             const participants = allResponses.filter(r => r.participating === 'Oui');
             const placedSet = getAllPlacedNamesSet();
 
-            let totalFilledSlots = 0;
             let totalNetMinutes = 0;
-
-            const scanGroups = (groups) => {
+            [teamPlan.teams, teamPlan.relabeling, teamPlan.warehouse].forEach(groups => {
                 groups.forEach(g => {
                     g.slots.forEach(s => {
                         if ((s.name || '').trim()) {
-                            totalFilledSlots++;
+                            totalNetMinutes += calculateSlotNetMinutes(s);
                         }
-                        totalNetMinutes += calculateSlotNetMinutes(s);
                     });
                 });
-            };
-
-            scanGroups(teamPlan.teams);
-            scanGroups(teamPlan.relabeling);
-            scanGroups(teamPlan.warehouse);
+            });
 
             let unplacedParticipants = 0;
             participants.forEach(p => {
-                if (!placedSet.has((p.fullName || '').trim().toLowerCase())) {
-                    unplacedParticipants++;
-                }
+                if (!placedSet.has(normalizeName(p.fullName))) unplacedParticipants++;
             });
 
             const regEl = document.getElementById('plan-stat-registered');
@@ -1431,21 +1419,17 @@
             const addBtn = document.getElementById('add-team-btn');
 
             if (regEl) regEl.textContent = participants.length;
-            if (placedEl) placedEl.textContent = totalFilledSlots;
+            if (placedEl) placedEl.textContent = placedSet.size;
             if (unplacedEl) unplacedEl.textContent = unplacedParticipants;
             if (hoursEl) hoursEl.textContent = formatMinutesToHours(totalNetMinutes);
             if (badgeEl) badgeEl.textContent = teamPlan.teams.length;
 
             if (addBtn) {
-                if (teamPlan.teams.length >= 14) {
-                    addBtn.classList.add('opacity-50', 'cursor-not-allowed');
-                } else {
-                    addBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-                }
+                addBtn.classList.toggle('opacity-50', teamPlan.teams.length >= 14);
+                addBtn.classList.toggle('cursor-not-allowed', teamPlan.teams.length >= 14);
             }
         }
 
-        // Génère le HTML d'une ligne de membre (Capitaine, Associé, Directeur de support...)
         function buildSlotRowHTML(section, groupIndex, slotIndex, slot) {
             const isLeader = slot.role === 'Capitaine' || slot.role === 'Directeur de support';
             const rowBg = slot.role === 'Capitaine'
@@ -1455,8 +1439,7 @@
                 ? 'bg-brand-red text-white'
                 : (slot.role === 'Directeur de support' ? 'bg-amber-600 text-white' : 'bg-slate-100 text-slate-700');
 
-            const netMins = calculateSlotNetMinutes(slot);
-            const netDisplay = formatMinutesToHours(netMins);
+            const netDisplay = formatMinutesToHours(calculateSlotNetMinutes(slot));
 
             return `
                 <tr class="${rowBg} border-b border-slate-100 last:border-b-0">
@@ -1466,33 +1449,29 @@
                         </span>
                     </td>
                     <td class="py-2 px-3 min-w-[180px]">
-                        <input type="text" list="associates-datalist"
+                        <input type="text" list="associates-datalist" maxlength="100"
                             value="${escapeHtml(slot.name)}"
                             placeholder="Choisir ou saisir un nom..."
                             data-section="${section}" data-gidx="${groupIndex}" data-sidx="${slotIndex}" data-field="name"
                             class="team-slot-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand-red">
                     </td>
                     <td class="py-2 px-2">
-                        <input type="time"
-                            value="${escapeHtml(slot.startTime)}"
+                        <input type="time" value="${escapeHtml(slot.startTime)}"
                             data-section="${section}" data-gidx="${groupIndex}" data-sidx="${slotIndex}" data-field="startTime"
                             class="team-slot-input px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-brand-red">
                     </td>
                     <td class="py-2 px-2">
-                        <input type="time"
-                            value="${escapeHtml(slot.endTime)}"
+                        <input type="time" value="${escapeHtml(slot.endTime)}"
                             data-section="${section}" data-gidx="${groupIndex}" data-sidx="${slotIndex}" data-field="endTime"
                             class="team-slot-input px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-brand-red">
                     </td>
                     <td class="py-2 px-2">
-                        <input type="time"
-                            value="${escapeHtml(slot.breakStart)}"
+                        <input type="time" value="${escapeHtml(slot.breakStart)}"
                             data-section="${section}" data-gidx="${groupIndex}" data-sidx="${slotIndex}" data-field="breakStart"
                             class="team-slot-input px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-brand-red">
                     </td>
                     <td class="py-2 px-2">
-                        <input type="time"
-                            value="${escapeHtml(slot.breakEnd)}"
+                        <input type="time" value="${escapeHtml(slot.breakEnd)}"
                             data-section="${section}" data-gidx="${groupIndex}" data-sidx="${slotIndex}" data-field="breakEnd"
                             class="team-slot-input px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-brand-red">
                     </td>
@@ -1505,7 +1484,6 @@
             `;
         }
 
-        // Génère le tableau d'une carte d'équipe ou station
         function buildTeamTableHTML(section, groupIndex, slots) {
             return `
                 <div class="overflow-x-auto">
@@ -1529,9 +1507,7 @@
             `;
         }
 
-        // Rendu complet des 3 sections (14 Équipes max, 2 Stations Réétiquetage, 2 Équipes Entrepôt)
         function renderAllTeamSections() {
-            // 1. Équipes d'inventaire (1 à 14)
             const teamsContainer = document.getElementById('inventory-teams-container');
             if (teamsContainer) {
                 teamsContainer.innerHTML = teamPlan.teams.map((team, gIdx) => {
@@ -1544,7 +1520,7 @@
                                     <span class="px-2.5 py-1 rounded-lg bg-brand-red text-white font-black text-xs uppercase shrink-0">
                                         Équipe ${gIdx + 1}
                                     </span>
-                                    <input type="text"
+                                    <input type="text" maxlength="100"
                                         value="${escapeHtml(team.sector || '')}"
                                         placeholder="Secteur / Zone (ex: Homme, Chaussures, Déco...)"
                                         data-section="teams" data-gidx="${gIdx}"
@@ -1567,7 +1543,6 @@
                 }).join('');
             }
 
-            // 2. Stations de Réétiquetage (Winners 252 & HomeSense 033)
             const relabContainer = document.getElementById('relabeling-stations-container');
             if (relabContainer) {
                 relabContainer.innerHTML = teamPlan.relabeling.map((station, gIdx) => {
@@ -1587,7 +1562,6 @@
                 }).join('');
             }
 
-            // 3. Équipes Entrepôt (1 & 2)
             const warehouseContainer = document.getElementById('warehouse-teams-container');
             if (warehouseContainer) {
                 warehouseContainer.innerHTML = teamPlan.warehouse.map((wh, gIdx) => {
@@ -1599,7 +1573,7 @@
                                     <span class="px-2.5 py-1 rounded-lg bg-black/25 text-white font-black text-xs uppercase shrink-0">
                                         ${escapeHtml(wh.name)}
                                     </span>
-                                    <input type="text"
+                                    <input type="text" maxlength="100"
                                         value="${escapeHtml(wh.sector || '')}"
                                         placeholder="Zone Entrepôt..."
                                         data-section="warehouse" data-gidx="${gIdx}"
@@ -1620,9 +1594,7 @@
             updatePlanningStats();
         }
 
-        // Attache les écouteurs sur les champs générés dynamiquement
         function attachTeamListeners() {
-            // Modification d'un champ de membre (nom, entrée, sortie, pause)
             document.querySelectorAll('.team-slot-input').forEach(input => {
                 input.addEventListener('input', (e) => {
                     const { section, gidx, sidx, field } = e.target.dataset;
@@ -1633,22 +1605,16 @@
                         const slot = teamPlan[section][gIndex].slots[sIndex];
                         slot[field] = e.target.value;
 
-                        // Mise à jour en direct des heures nettes de la ligne
                         const netEl = document.getElementById(`net-${section}-${gIndex}-${sIndex}`);
-                        if (netEl) {
-                            netEl.textContent = formatMinutesToHours(calculateSlotNetMinutes(slot));
-                        }
+                        if (netEl) netEl.textContent = formatMinutesToHours(calculateSlotNetMinutes(slot));
 
-                        if (field === 'name') {
-                            refreshAssociatesDatalist();
-                        }
+                        if (field === 'name') refreshAssociatesDatalist();
                         updatePlanningStats();
                         scheduleSaveTeamPlan();
                     }
                 });
             });
 
-            // Modification du secteur d'une équipe
             document.querySelectorAll('.team-sector-input').forEach(input => {
                 input.addEventListener('input', (e) => {
                     const { section, gidx } = e.target.dataset;
@@ -1660,13 +1626,11 @@
                 });
             });
 
-            // Suppression d'une équipe d'inventaire
             document.querySelectorAll('.remove-team-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     const gIndex = Number(e.currentTarget.dataset.gidx);
                     if (teamPlan.teams.length <= 1) return;
                     teamPlan.teams.splice(gIndex, 1);
-                    // Renumérotation propre des équipes
                     teamPlan.teams.forEach((t, idx) => {
                         t.id = `team-${idx + 1}`;
                         t.name = `Équipe ${idx + 1}`;
@@ -1678,21 +1642,34 @@
             });
         }
 
-        // Exportation CSV du planning des équipes
+        // ==========================================
+        // EXPORTS CSV (Protection contre l'injection de formules - Point 5)
+        // ==========================================
+        function csvCell(value) {
+            let s = String(value ?? '');
+            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            return `"${s.replace(/"/g, '""')}"`;
+        }
+
+        function downloadCSV(headers, rows, filename) {
+            const csvContent = "\uFEFF" + [headers.map(csvCell).join(";"), ...rows.map(r => r.map(csvCell).join(";"))].join("\n");
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
         function exportTeamsToCSV() {
             const headers = [
-                "Catégorie",
-                "Équipe / Station",
-                "Secteur / Zone",
-                "Rôle",
-                "Nom et Prénom",
-                "Heure d'entrée",
-                "Heure de sortie",
-                "Début pause",
-                "Fin pause",
-                "Heures nettes"
+                "Catégorie", "Équipe / Station", "Secteur / Zone", "Rôle", "Nom et Prénom",
+                "Heure d'entrée", "Heure de sortie", "Début pause", "Fin pause", "Heures nettes"
             ];
-
             const rows = [];
 
             const appendGroups = (categoryLabel, groups) => {
@@ -1701,17 +1678,10 @@
                     const sector = g.sector || g.badge || "";
                     g.slots.forEach(s => {
                         rows.push([
-                            categoryLabel,
-                            groupName,
-                            sector,
-                            s.role || "",
-                            s.name || "",
-                            s.startTime || "",
-                            s.endTime || "",
-                            s.breakStart || "",
-                            s.breakEnd || "",
+                            categoryLabel, groupName, sector, s.role || "", s.name || "",
+                            s.startTime || "", s.endTime || "", s.breakStart || "", s.breakEnd || "",
                             formatMinutesToHours(calculateSlotNetMinutes(s))
-                        ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(";"));
+                        ]);
                     });
                 });
             };
@@ -1720,22 +1690,77 @@
             appendGroups("Station Réétiquetage", teamPlan.relabeling);
             appendGroups("Équipe Entrepôt", teamPlan.warehouse);
 
-            const csvContent = "\uFEFF" + [headers.join(";"), ...rows].join("\n");
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-
-            const link = document.createElement("a");
-            link.setAttribute("href", url);
-            link.setAttribute("download", `Planning_Equipes_Inventaire_252_033_${new Date().toISOString().slice(0, 10)}.csv`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-
+            downloadCSV(headers, rows, `Planning_Equipes_Inventaire_252_033_${new Date().toISOString().slice(0, 10)}.csv`);
             showToast("Planning des équipes exporté en CSV !", "success");
         }
 
-        // Soumission & Validation du formulaire Associé
+        function exportToCSV() {
+            if (allResponses.length === 0) {
+                showToast("Aucune donnée à exporter pour le moment.", "error");
+                return;
+            }
+
+            const headers = [
+                "Prénom et Nom", "Participe", "Heure d'arrivée", "Véhiculé(e)", "Offre un lift",
+                "Secteur offre lift", "Besoin d'un lift", "Secteur besoin lift", "Commentaires / Restrictions"
+            ];
+            const rows = allResponses.map(r => [
+                r.fullName, r.participating, r.arrivalTime, r.hasVehicle, r.canOfferLift,
+                r.offerSector, r.needsLift, r.needSector, r.notes
+            ]);
+
+            downloadCSV(headers, rows, `Inventaire_Winners252_HomeSense033_${new Date().toISOString().slice(0, 10)}.csv`);
+            showToast("Fichier CSV exporté avec succès !", "success");
+        }
+
+        // ==========================================
+        // FORMULAIRE ASSOCIÉ & ANTI-DOUBLON (Point 6)
+        // ==========================================
+        function setRadio(name, value) {
+            if (!value) return;
+            const el = [...document.querySelectorAll(`input[name="${name}"]`)].find(i => i.value === value);
+            if (el) {
+                el.checked = true;
+                el.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        }
+
+        function prefillForm(data) {
+            document.getElementById('fullName').value = data.fullName || '';
+            setRadio('participating', data.participating);
+            if (data.participating === 'Oui') {
+                setRadio('arrivalTime', data.rawArrivalType);
+                document.getElementById('customTime').value = data.customTime || '';
+                setRadio('hasVehicle', data.hasVehicle);
+                setRadio('canOfferLift', data.canOfferLift);
+                document.getElementById('offerSector').value = data.offerSector || '';
+                setRadio('needsLift', data.needsLift);
+                document.getElementById('needSector').value = data.needSector || '';
+            }
+            document.getElementById('notes').value = data.notes || '';
+        }
+
+        async function restoreMyResponse() {
+            if (!db || !currentUser || restoredForUid === currentUser.uid) return;
+            restoredForUid = currentUser.uid;
+
+            let id = null;
+            try { id = localStorage.getItem(LS_MY_RESPONSE); } catch (e) { /* ignoré */ }
+            if (!id) return;
+
+            editingDocId = id;
+            try {
+                const snap = await getDoc(responseDoc(id));
+                if (snap.exists()) {
+                    const data = snap.data();
+                    prefillForm(data);
+                    showConfirmationScreen(data);
+                }
+            } catch (err) {
+                console.warn("Réponse précédente non récupérée:", err.code || err);
+            }
+        }
+
         async function handleFormSubmit(e) {
             e.preventDefault();
 
@@ -1802,6 +1827,7 @@
             }
 
             const notes = document.getElementById('notes').value.trim();
+            const uid = currentUser ? currentUser.uid : 'guest-' + Date.now();
 
             const payload = {
                 fullName,
@@ -1816,7 +1842,8 @@
                 needSector,
                 notes,
                 clientTimestamp: Date.now(),
-                updatedAt: serverTimestamp()
+                updatedAt: serverTimestamp(),
+                createdBy: uid
             };
 
             const submitBtn = document.getElementById('submit-btn');
@@ -1825,56 +1852,33 @@
             submitBtn.classList.add('opacity-70');
             if (submitBtnText) submitBtnText.textContent = "Enregistrement...";
 
-            // Fonction utilitaire pour éviter qu'un appel Firestore bloqué ne fige le bouton
-            const withTimeout = (promise, ms = 4000) => {
-                return Promise.race([
-                    promise,
-                    new Promise((_, reject) => setTimeout(() => reject(new Error("Délai Firebase dépassé")), ms))
-                ]);
-            };
+            const withTimeout = (promise, ms = 6000) => Promise.race([
+                promise,
+                new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))
+            ]);
+
+            // ID fixé avant l'écriture pour éviter les doublons
+            const wasEditing = !!editingDocId;
+            let docId = editingDocId || (db ? doc(responsesCol()).id : 'resp-' + Date.now());
+            editingDocId = docId;
+            try { localStorage.setItem(LS_MY_RESPONSE, docId); } catch (err) { /* ignoré */ }
 
             try {
-                if (db && currentUser) {
-                    const responsesRef = collection(db, 'artifacts', appId, 'public', 'data', 'inventory_responses');
-                    if (editingDocId && !editingDocId.startsWith('local-')) {
-                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'inventory_responses', editingDocId);
-                        await withTimeout(updateDoc(docRef, payload));
-                        showToast("Ta réponse a été mise à jour !", "success");
-                    } else {
-                        payload.createdAt = serverTimestamp();
-                        payload.createdBy = currentUser.uid;
-                        const docRef = await withTimeout(addDoc(responsesRef, payload));
-                        editingDocId = docRef.id;
-                        showToast("Inscription enregistrée dans le Cloud !", "success");
-                    }
-                } else {
-                    throw new Error("Base Firestore non connectée");
-                }
-
+                if (!db) throw new Error("Firestore non initialisé");
+                const data = wasEditing ? payload : { ...payload, createdAt: serverTimestamp() };
+                await withTimeout(setDoc(responseDoc(docId), data, { merge: true }));
+                showToast(wasEditing ? "Ta réponse a été mise à jour !" : "Inscription enregistrée !", "success");
                 showConfirmationScreen(payload);
             } catch (error) {
-                console.error("Erreur lors de l'enregistrement Cloud, bascule en sauvegarde locale:", error);
-                const localPayload = { ...payload, updatedAt: Date.now() };
-                if (editingDocId) {
-                    const idx = allResponses.findIndex(r => r.id === editingDocId);
-                    if (idx !== -1) allResponses[idx] = { ...allResponses[idx], ...localPayload };
-                } else {
-                    editingDocId = 'local-' + Date.now();
-                    allResponses.unshift({ id: editingDocId, ...localPayload });
-                }
-                saveLocalBackup();
-                updateDashboardStats();
-                renderResponsesTable();
-                showToast("Réponse enregistrée ! (Activez Firestore dans Firebase pour la synchro multi-téléphones)", "info");
-                showConfirmationScreen(localPayload);
+                console.error("Erreur lors de l'enregistrement:", error);
+                showToast("Envoi en attente ou hors ligne. Réessaie dans quelques secondes (aucun doublon ne sera créé).", "error");
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.classList.remove('opacity-70');
-                if (submitBtnText) submitBtnText.textContent = "Envoyer ma réponse";
+                if (submitBtnText) submitBtnText.textContent = editingDocId ? "Mettre à jour ma réponse" : "Envoyer ma réponse";
             }
         }
 
-        // Afficher l'écran de confirmation avec récapitulatif
         function showConfirmationScreen(data) {
             document.getElementById('conf-name').textContent = data.fullName;
 
@@ -1894,7 +1898,7 @@
             document.getElementById('conf-summary').innerHTML = `
                 <div class="flex justify-between py-1 border-b border-slate-200">
                     <span class="text-slate-500">Participation :</span>
-                    <span class="font-bold ${data.participating === 'Oui' ? 'text-emerald-700' : 'text-brand-red'}">${data.participating}</span>
+                    <span class="font-bold ${data.participating === 'Oui' ? 'text-emerald-700' : 'text-brand-red'}">${escapeHtml(data.participating)}</span>
                 </div>
                 ${data.participating === 'Oui' ? `
                 <div class="flex justify-between py-1 border-b border-slate-200">
@@ -1913,9 +1917,9 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // Réinitialiser le formulaire
         function resetFormState() {
             editingDocId = null;
+            try { localStorage.removeItem(LS_MY_RESPONSE); } catch (e) { /* ignoré */ }
             form.reset();
             participatingDetails.classList.add('hidden');
             customTimeWrapper.classList.add('hidden');
@@ -1926,7 +1930,9 @@
             document.getElementById('submit-btn-text').textContent = "Envoyer ma réponse";
         }
 
-        // Mise à jour des statistiques du tableau de bord
+        // ==========================================
+        // TABLEAU DE BORD GESTIONNAIRE (Sans XSS - Point 2)
+        // ==========================================
         function updateDashboardStats() {
             const total = allResponses.length;
             const participants = allResponses.filter(r => r.participating === 'Oui');
@@ -1945,19 +1951,16 @@
             document.getElementById('stat-need-lift').textContent = needLift.length;
         }
 
-        // Affichage du tableau filtré des réponses
         function renderResponsesTable() {
             const tbody = document.getElementById('responses-tbody');
             if (!tbody) return;
 
             const filtered = allResponses.filter(item => {
-                // Filtres par bouton
                 if (currentFilter === 'yes' && item.participating !== 'Oui') return false;
                 if (currentFilter === 'no' && item.participating !== 'Non') return false;
                 if (currentFilter === 'need-lift' && !(item.participating === 'Oui' && item.hasVehicle === 'Non' && item.needsLift === 'Oui')) return false;
                 if (currentFilter === 'offer-lift' && !(item.participating === 'Oui' && item.hasVehicle === 'Oui' && item.canOfferLift === 'Oui')) return false;
 
-                // Recherche texte
                 if (searchQuery) {
                     const haystack = `${item.fullName || ''} ${item.needSector || ''} ${item.offerSector || ''} ${item.notes || ''}`.toLowerCase();
                     if (!haystack.includes(searchQuery)) return false;
@@ -2013,7 +2016,7 @@
                             <p class="font-extrabold text-slate-900">${escapeHtml(item.fullName)}</p>
                         </td>
                         <td class="py-3.5 px-4 align-top">
-                            ${isYes 
+                            ${isYes
                                 ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800"><i class="fa-solid fa-check"></i> Participe</span>
                                    <p class="text-xs font-bold text-slate-700 mt-1"><i class="fa-regular fa-clock mr-1 text-slate-400"></i>${escapeHtml(item.arrivalTime)}</p>`
                                 : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700"><i class="fa-solid fa-xmark"></i> Absent(e)</span>`
@@ -2026,23 +2029,33 @@
                             ${item.notes ? `<p class="text-xs text-slate-600 italic">"${escapeHtml(item.notes)}"</p>` : `<span class="text-slate-300 text-xs">—</span>`}
                         </td>
                         <td class="py-3.5 px-4 align-top text-right">
-                            <button type="button" onclick="window.promptDeleteEntry('${item.id}', '${escapeHtml(item.fullName).replace(/'/g, "\\'")}')"
-                                class="p-2 rounded-lg text-slate-400 hover:text-brand-red hover:bg-red-50 transition cursor-pointer" title="Supprimer">
+                            <button type="button" data-delete-id="${escapeHtml(item.id)}" data-delete-name="${escapeHtml(item.fullName)}"
+                                class="delete-entry-btn p-2 rounded-lg text-slate-400 hover:text-brand-red hover:bg-red-50 transition cursor-pointer" title="Supprimer">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </td>
                     </tr>
                 `;
             }).join('');
+
+            tbody.querySelectorAll('.delete-entry-btn').forEach(btn => {
+                btn.addEventListener('click', () => promptDeleteEntry(btn.dataset.deleteId, btn.dataset.deleteName));
+            });
         }
 
-        // Génération du QR Code
+        // ==========================================
+        // QR CODE (URL publique finale)
+        // ==========================================
+        function getShareUrl() {
+            return PUBLIC_URL || window.location.href.split('#')[0];
+        }
+
         function generateQRCode() {
             const container = document.getElementById('qrcode-container');
             const urlDisplay = document.getElementById('current-url-display');
             if (!container) return;
 
-            const currentUrl = window.location.href.split('#')[0];
+            const currentUrl = getShareUrl();
             if (urlDisplay) urlDisplay.textContent = currentUrl;
 
             container.innerHTML = '';
@@ -2059,7 +2072,6 @@
             }
         }
 
-        // Télécharger l'image du QR Code
         function downloadQRImage() {
             const canvas = document.querySelector('#qrcode-container canvas');
             const img = document.querySelector('#qrcode-container img');
@@ -2085,76 +2097,40 @@
             showToast("Image QR Code téléchargée !", "success");
         }
 
-        // Copier le lien de l'application (avec document.execCommand pour compatibilité iframe)
         function copyAppUrl() {
-            const currentUrl = window.location.href.split('#')[0];
-            const tempInput = document.createElement('input');
-            tempInput.value = currentUrl;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            try {
-                document.execCommand('copy');
-                showToast("Lien du sondage copié dans le presse-papiers !", "success");
-            } catch (err) {
-                showToast("Impossible de copier automatiquement le lien.", "error");
+            const currentUrl = getShareUrl();
+            const done = () => showToast("Lien du sondage copié dans le presse-papiers !", "success");
+            const fallback = () => {
+                const tempInput = document.createElement('input');
+                tempInput.value = currentUrl;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                try {
+                    document.execCommand('copy');
+                    done();
+                } catch (err) {
+                    showToast("Impossible de copier automatiquement le lien.", "error");
+                }
+                document.body.removeChild(tempInput);
+            };
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(currentUrl).then(done).catch(fallback);
+            } else {
+                fallback();
             }
-            document.body.removeChild(tempInput);
         }
 
-        // Exportation CSV compatible Excel (encodage UTF-8 avec BOM)
-        function exportToCSV() {
-            if (allResponses.length === 0) {
-                showToast("Aucune donnée à exporter pour le moment.", "error");
-                return;
-            }
-
-            const headers = [
-                "Prénom et Nom",
-                "Participe",
-                "Heure d'arrivée",
-                "Véhiculé(e)",
-                "Offre un lift",
-                "Secteur offre lift",
-                "Besoin d'un lift",
-                "Secteur besoin lift",
-                "Commentaires / Restrictions"
-            ];
-
-            const rows = allResponses.map(r => [
-                r.fullName || "",
-                r.participating || "",
-                r.arrivalTime || "",
-                r.hasVehicle || "",
-                r.canOfferLift || "",
-                r.offerSector || "",
-                r.needsLift || "",
-                r.needSector || "",
-                r.notes || ""
-            ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(";"));
-
-            const csvContent = "\uFEFF" + [headers.join(";"), ...rows].join("\n");
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-
-            const link = document.createElement("a");
-            link.setAttribute("href", url);
-            link.setAttribute("download", `Inventaire_Winners252_HomeSense033_${new Date().toISOString().slice(0, 10)}.csv`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-
-            showToast("Fichier CSV exporté avec succès !", "success");
-        }
-
-        // Gestion de la modal de suppression
-        window.promptDeleteEntry = function(id, name) {
+        // ==========================================
+        // SUPPRESSION
+        // ==========================================
+        function promptDeleteEntry(id, name) {
             pendingDeleteId = id;
             document.getElementById('delete-target-name').textContent = name;
             const modal = document.getElementById('delete-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-        };
+        }
 
         function closeDeleteModal() {
             pendingDeleteId = null;
@@ -2169,8 +2145,8 @@
             closeDeleteModal();
 
             try {
-                if (db && currentUser && !idToDelete.startsWith('local-')) {
-                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'inventory_responses', idToDelete));
+                if (db) {
+                    await deleteDoc(responseDoc(idToDelete));
                 }
                 allResponses = allResponses.filter(r => r.id !== idToDelete);
                 saveLocalBackup();
@@ -2183,16 +2159,15 @@
             }
         }
 
-        // Indicateur de statut de connexion
+        // ==========================================
+        // UTILITAIRES
+        // ==========================================
         function updateConnectionStatus(isOnline, text) {
             const el = document.getElementById('connection-status');
             if (!el) return;
-            el.innerHTML = isOnline
-                ? `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> ${text}`
-                : `<span class="w-2 h-2 rounded-full bg-amber-500"></span> ${text}`;
+            el.innerHTML = `<span class="w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-amber-500'}"></span> ${escapeHtml(text)}`;
         }
 
-        // Notifications Toast personnalisées
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             if (!container) return;
@@ -2212,7 +2187,6 @@
             }, 3500);
         }
 
-        // Échappement HTML sécurisé
         function escapeHtml(str) {
             if (!str) return '';
             return String(str)
@@ -2223,7 +2197,6 @@
                 .replace(/'/g, "&#039;");
         }
 
-        // Démarrer au chargement du DOM
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', initApp);
         } else {
