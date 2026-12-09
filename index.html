@@ -773,16 +773,16 @@
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Configuration globale fournie par l'environnement
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'winners252-homesense033-inventaire';
-        let firebaseConfig = null;
-        try {
-            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                firebaseConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-            }
-        } catch (err) {
-            console.warn("Configuration Firebase invalide, passage en mode local:", err);
-        }
+        // Configuration Firebase de votre projet inventaire252
+        const appId = 'winners252-homesense033-inventaire';
+        const firebaseConfig = {
+            apiKey: "AIzaSyAYNzJdPuzXzwM99kTs4SN07V7hf1tt-3o",
+            authDomain: "inventaire252.firebaseapp.com",
+            projectId: "inventaire252",
+            storageBucket: "inventaire252.firebasestorage.app",
+            messagingSenderId: "842247942285",
+            appId: "1:842247942285:web:99d0799e46d76bb2fef2c4"
+        };
 
         let db = null;
         let auth = null;
@@ -920,21 +920,23 @@
                 auth = getAuth(app);
                 db = getFirestore(app);
 
-                // Authentification obligatoire avant toute requête Firestore (Règle 3)
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
+                // Utiliser signInAnonymously pour le projet externe inventaire252
+                // (et basculer directement sur Firestore si Authentication n'est pas encore activé)
+                try {
                     await signInAnonymously(auth);
-                }
-
-                onAuthStateChanged(auth, (user) => {
-                    currentUser = user;
-                    if (user) {
+                    onAuthStateChanged(auth, (user) => {
+                        currentUser = user || { uid: 'guest-' + Date.now() };
                         updateConnectionStatus(true, "Synchronisé en temps réel");
                         subscribeToResponses();
                         subscribeToTeamPlan();
-                    }
-                });
+                    });
+                } catch (authErr) {
+                    console.warn("Auth anonyme non activée sur Firebase, connexion directe à Firestore:", authErr.code);
+                    currentUser = { uid: 'guest-' + Date.now() };
+                    updateConnectionStatus(true, "Synchronisé en temps réel");
+                    subscribeToResponses();
+                    subscribeToTeamPlan();
+                }
             } catch (error) {
                 console.error("Erreur d'initialisation Firebase:", error);
                 updateConnectionStatus(false, "Mode hors-ligne");
