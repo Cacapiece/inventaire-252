@@ -240,7 +240,7 @@
             </div>
 
             <!-- Formulaire Associé -->
-            <form id="inventory-form" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 space-y-6">
+            <form id="inventory-form" novalidate class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 space-y-6">
                 
                 <!-- 1. Identité -->
                 <div class="space-y-4">
@@ -1820,20 +1820,30 @@
             };
 
             const submitBtn = document.getElementById('submit-btn');
+            const submitBtnText = document.getElementById('submit-btn-text');
             submitBtn.disabled = true;
             submitBtn.classList.add('opacity-70');
+            if (submitBtnText) submitBtnText.textContent = "Enregistrement...";
+
+            // Fonction utilitaire pour éviter qu'un appel Firestore bloqué ne fige le bouton
+            const withTimeout = (promise, ms = 4000) => {
+                return Promise.race([
+                    promise,
+                    new Promise((_, reject) => setTimeout(() => reject(new Error("Délai Firebase dépassé")), ms))
+                ]);
+            };
 
             try {
                 if (db && currentUser) {
                     const responsesRef = collection(db, 'artifacts', appId, 'public', 'data', 'inventory_responses');
                     if (editingDocId && !editingDocId.startsWith('local-')) {
                         const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'inventory_responses', editingDocId);
-                        await updateDoc(docRef, payload);
+                        await withTimeout(updateDoc(docRef, payload));
                         showToast("Ta réponse a été mise à jour !", "success");
                     } else {
                         payload.createdAt = serverTimestamp();
                         payload.createdBy = currentUser.uid;
-                        const docRef = await addDoc(responsesRef, payload);
+                        const docRef = await withTimeout(addDoc(responsesRef, payload));
                         editingDocId = docRef.id;
                         showToast("Inscription enregistrée dans le Cloud !", "success");
                     }
@@ -1844,21 +1854,23 @@
                 showConfirmationScreen(payload);
             } catch (error) {
                 console.error("Erreur lors de l'enregistrement Cloud, bascule en sauvegarde locale:", error);
+                const localPayload = { ...payload, updatedAt: Date.now() };
                 if (editingDocId) {
                     const idx = allResponses.findIndex(r => r.id === editingDocId);
-                    if (idx !== -1) allResponses[idx] = { ...allResponses[idx], ...payload };
+                    if (idx !== -1) allResponses[idx] = { ...allResponses[idx], ...localPayload };
                 } else {
                     editingDocId = 'local-' + Date.now();
-                    allResponses.unshift({ id: editingDocId, ...payload });
+                    allResponses.unshift({ id: editingDocId, ...localPayload });
                 }
                 saveLocalBackup();
                 updateDashboardStats();
                 renderResponsesTable();
-                showToast("Sauvé sur cet appareil (vérifiez les règles Firestore dans Firebase).", "info");
-                showConfirmationScreen(payload);
+                showToast("Réponse enregistrée ! (Activez Firestore dans Firebase pour la synchro multi-téléphones)", "info");
+                showConfirmationScreen(localPayload);
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.classList.remove('opacity-70');
+                if (submitBtnText) submitBtnText.textContent = "Envoyer ma réponse";
             }
         }
 
