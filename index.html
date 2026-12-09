@@ -1,1 +1,1426 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventaire - Winners 252 & HomeSense 033</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- QRCode.js pour générer le QR Code -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            red: '#C8102E',      // Rouge HomeSense / Affiche
+                            redDark: '#9E0B22',
+                            black: '#111111',    // Noir Winners
+                            slate: '#1E293B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F1F5F9;
+            color: #0F172A;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Animations fluides */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Styles d'impression spécifiques pour l'affiche QR Code */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #qr-print-area, #qr-print-area * {
+                visibility: visible;
+            }
+            #qr-print-area {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+                display: flex !important;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                background: white !important;
+                padding: 2rem;
+                z-index: 9999;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased">
+
+    <!-- Barre de notification / Toast personnalisé (remplace alert()) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Modal de confirmation de suppression personnalisé (remplace confirm()) -->
+    <div id="delete-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 fade-in">
+            <div class="flex items-center gap-3 text-brand-red mb-3">
+                <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-trash-can text-lg"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">Supprimer cette réponse ?</h3>
+            </div>
+            <p class="text-slate-600 text-sm mb-6">
+                Êtes-vous sûr de vouloir supprimer l'inscription de <span id="delete-target-name" class="font-bold text-slate-900">cet associé</span> ? Cette action est irréversible.
+            </p>
+            <div class="flex justify-end gap-3">
+                <button type="button" id="cancel-delete-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+                    Annuler
+                </button>
+                <button type="button" id="confirm-delete-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-red hover:bg-brand-redDark transition shadow-sm">
+                    Oui, supprimer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- En-tête principal -->
+    <header class="bg-brand-black text-white shadow-lg border-b-4 border-brand-red sticky top-0 z-40">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="flex rounded-lg overflow-hidden shadow-sm border border-white/15 shrink-0">
+                    <div class="bg-black px-2.5 py-1 text-center">
+                        <span class="block text-[10px] tracking-widest font-bold text-white uppercase">WINNERS</span>
+                        <span class="block text-xs font-black text-white leading-none">252</span>
+                    </div>
+                    <div class="bg-brand-red px-2.5 py-1 text-center">
+                        <span class="block text-[10px] tracking-wider font-bold text-white uppercase">HOMESENSE</span>
+                        <span class="block text-xs font-black text-white leading-none">033</span>
+                    </div>
+                </div>
+                <div class="truncate">
+                    <h1 class="text-sm sm:text-base font-extrabold tracking-tight uppercase leading-tight truncate">Inventaire Annuel</h1>
+                    <p class="text-[11px] text-slate-300 font-medium truncate">Équipe Magasin • Vendredi 8 janvier</p>
+                </div>
+            </div>
+
+            <!-- Bouton de bascule Vue Associé / Vue Gestionnaire -->
+            <div class="flex items-center gap-2 shrink-0 relative z-10">
+                <button id="nav-associate-btn" type="button" class="cursor-pointer px-3 py-2 rounded-xl text-xs font-bold bg-white text-brand-black shadow transition">
+                    <i class="fa-solid fa-clipboard-check mr-1"></i> Sondage
+                </button>
+                <button id="nav-manager-btn" type="button" class="cursor-pointer px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">
+                    <i class="fa-solid fa-chart-pie mr-1"></i> Gestionnaire
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenu Principal -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6">
+
+        <!-- ========================================== -->
+        <!-- VUE 1 : FORMULAIRE ASSOCIÉ                 -->
+        <!-- ========================================== -->
+        <section id="view-associate" class="fade-in">
+            <!-- Bannière d'information de l'événement -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6">
+                <div class="bg-gradient-to-r from-brand-black via-slate-900 to-brand-red p-5 text-white">
+                    <div class="inline-flex items-center gap-1.5 bg-white/15 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2">
+                        <i class="fa-solid fa-bullhorn text-amber-300"></i> Nous avons besoin de toi !
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-black tracking-tight">Confirmation de présence à l'inventaire</h2>
+                    <p class="text-slate-200 text-sm mt-1">Merci de remplir ce court formulaire afin d'organiser les équipes et le covoiturage.</p>
+                </div>
+
+                <!-- 3 Pilliers Infos Clés (Date, Heure, Repas) -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-slate-50">
+                    <div class="p-3.5 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-red-100 text-brand-red flex items-center justify-center shrink-0">
+                            <i class="fa-regular fa-calendar-check text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Date</p>
+                            <p class="text-sm font-extrabold text-slate-900">Vendredi 8 janvier</p>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-slate-200 text-slate-900 flex items-center justify-center shrink-0">
+                            <i class="fa-regular fa-clock text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Horaires</p>
+                            <p class="text-sm font-extrabold text-slate-900">Arrivée 5h30 <span class="font-normal text-slate-600">(Scan 6h00)</span></p>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-mug-hot text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Avantages</p>
+                            <p class="text-sm font-extrabold text-slate-900">Collation & repas fournis</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Écran de Confirmation après envoi -->
+            <div id="confirmation-card" class="hidden bg-white rounded-2xl shadow-md border border-emerald-200 p-6 sm:p-8 text-center fade-in">
+                <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 text-3xl shadow-inner">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <h3 class="text-2xl font-black text-slate-900 mb-2">Merci <span id="conf-name" class="text-brand-red"></span> !</h3>
+                <p class="text-slate-600 text-sm max-w-md mx-auto mb-6">
+                    Ta réponse a bien été enregistrée en temps réel pour l'inventaire du <strong>vendredi 8 janvier</strong>.
+                </p>
+
+                <!-- Récapitulatif de la réponse -->
+                <div id="conf-summary" class="bg-slate-50 rounded-xl p-4 max-w-md mx-auto text-left text-sm border border-slate-200 space-y-2 mb-6">
+                    <!-- Rempli dynamiquement -->
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button type="button" id="btn-edit-response" class="px-5 py-3 rounded-xl font-bold text-sm bg-slate-900 text-white hover:bg-slate-800 transition shadow-sm">
+                        <i class="fa-solid fa-pen-to-square mr-1.5"></i> Modifier ma réponse
+                    </button>
+                    <button type="button" id="btn-new-response" class="px-5 py-3 rounded-xl font-bold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                        <i class="fa-solid fa-user-plus mr-1.5"></i> Inscrire un(e) autre associé(e)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Formulaire Associé -->
+            <form id="inventory-form" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 space-y-6">
+                
+                <!-- 1. Identité -->
+                <div class="space-y-4">
+                    <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2">
+                        <span class="w-6 h-6 rounded-full bg-brand-black text-white text-xs flex items-center justify-center font-bold">1</span>
+                        Tes informations
+                    </h3>
+
+                    <div>
+                        <label for="fullName" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            Prénom et Nom <span class="text-brand-red">*</span>
+                        </label>
+                        <input type="text" id="fullName" name="fullName" required placeholder="Ex: Alex Tremblay"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-brand-red focus:border-brand-red transition">
+                    </div>
+                </div>
+
+                <!-- 2. Participation -->
+                <div class="space-y-3">
+                    <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2">
+                        <span class="w-6 h-6 rounded-full bg-brand-black text-white text-xs flex items-center justify-center font-bold">2</span>
+                        Participes-tu à l'inventaire ? <span class="text-brand-red">*</span>
+                    </h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="cursor-pointer relative">
+                            <input type="radio" name="participating" value="Oui" class="peer sr-only" required>
+                            <div class="p-4 rounded-xl border-2 border-slate-200 bg-slate-50 peer-checked:border-emerald-600 peer-checked:bg-emerald-50/70 transition flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-circle-check text-lg"></i>
+                                </div>
+                                <div>
+                                    <p class="font-extrabold text-slate-900 text-sm">Oui, je participe !</p>
+                                    <p class="text-xs text-slate-500">Je serai présent(e) le 8 janvier</p>
+                                </div>
+                            </div>
+                        </label>
+
+                        <label class="cursor-pointer relative">
+                            <input type="radio" name="participating" value="Non" class="peer sr-only">
+                            <div class="p-4 rounded-xl border-2 border-slate-200 bg-slate-50 peer-checked:border-brand-red peer-checked:bg-red-50/70 transition flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-full bg-red-100 text-brand-red flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-circle-xmark text-lg"></i>
+                                </div>
+                                <div>
+                                    <p class="font-extrabold text-slate-900 text-sm">Non, je ne peux pas</p>
+                                    <p class="text-xs text-slate-500">Indisponible à cette date</p>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- SECTION CONDITIONNELLE SI "OUI" -->
+                <div id="participating-details" class="hidden space-y-6 pt-2 fade-in">
+                    
+                    <!-- 3. Disponibilité horaire -->
+                    <div class="space-y-3 bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200">
+                        <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-brand-red text-white text-xs flex items-center justify-center font-bold">3</span>
+                            À quelle heure peux-tu arriver ? <span class="text-brand-red">*</span>
+                        </h3>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="arrivalTime" value="Dès 5h30 (Équipe complète)" class="peer sr-only">
+                                <div class="p-3 rounded-xl border-2 border-slate-200 bg-white peer-checked:border-brand-black peer-checked:bg-slate-900 peer-checked:text-white transition text-center">
+                                    <p class="font-extrabold text-sm">Dès 5h30</p>
+                                    <p class="text-[11px] opacity-80">Ouverture / Briefing</p>
+                                </div>
+                            </label>
+
+                            <label class="cursor-pointer">
+                                <input type="radio" name="arrivalTime" value="À partir de 6h00" class="peer sr-only">
+                                <div class="p-3 rounded-xl border-2 border-slate-200 bg-white peer-checked:border-brand-black peer-checked:bg-slate-900 peer-checked:text-white transition text-center">
+                                    <p class="font-extrabold text-sm">À partir de 6h00</p>
+                                    <p class="text-[11px] opacity-80">Début du scan</p>
+                                </div>
+                            </label>
+
+                            <label class="cursor-pointer">
+                                <input type="radio" name="arrivalTime" value="Autre" class="peer sr-only">
+                                <div class="p-3 rounded-xl border-2 border-slate-200 bg-white peer-checked:border-brand-black peer-checked:bg-slate-900 peer-checked:text-white transition text-center">
+                                    <p class="font-extrabold text-sm">Autre heure</p>
+                                    <p class="text-[11px] opacity-80">Préciser ci-dessous</p>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Champ texte/heure si "Autre" est sélectionné -->
+                        <div id="custom-time-wrapper" class="hidden pt-2 fade-in">
+                            <label for="customTime" class="block text-xs font-bold text-slate-700 mb-1">
+                                Précise ton heure d'arrivée ou tes disponibilités : <span class="text-brand-red">*</span>
+                            </label>
+                            <input type="text" id="customTime" name="customTime" placeholder="Ex: 6h30, ou disponible jusqu'à 11h00..."
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-red">
+                        </div>
+                    </div>
+
+                    <!-- 4. Transport / Véhicule & Covoiturage -->
+                    <div class="space-y-4 bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200">
+                        <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-brand-red text-white text-xs flex items-center justify-center font-bold">4</span>
+                            Transport & Covoiturage
+                        </h3>
+
+                        <div>
+                            <p class="text-sm font-bold text-slate-700 mb-2">Es-tu véhiculé(e) ? <span class="text-brand-red">*</span></p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="hasVehicle" value="Oui" class="peer sr-only">
+                                    <div class="p-3.5 rounded-xl border-2 border-slate-200 bg-white peer-checked:border-blue-600 peer-checked:bg-blue-50/70 transition flex items-center gap-3">
+                                        <i class="fa-solid fa-car text-blue-600 text-lg"></i>
+                                        <span class="font-bold text-sm text-slate-900">Oui, j'ai une voiture</span>
+                                    </div>
+                                </label>
+
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="hasVehicle" value="Non" class="peer sr-only">
+                                    <div class="p-3.5 rounded-xl border-2 border-slate-200 bg-white peer-checked:border-amber-600 peer-checked:bg-amber-50/70 transition flex items-center gap-3">
+                                        <i class="fa-solid fa-person-walking text-amber-600 text-lg"></i>
+                                        <span class="font-bold text-sm text-slate-900">Non, pas de voiture</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Sous-question SI VÉHICULÉ (Offrir un lift) -->
+                        <div id="vehicle-yes-options" class="hidden pt-2 border-t border-slate-200 space-y-3 fade-in">
+                            <p class="text-sm font-bold text-slate-800">Peux-tu offrir un lift à un(e) collègue le matin ?</p>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="canOfferLift" value="Oui" class="peer sr-only">
+                                    <div class="p-3 rounded-xl border border-slate-300 bg-white peer-checked:border-emerald-600 peer-checked:bg-emerald-50 text-center font-bold text-sm text-slate-800">
+                                        <i class="fa-solid fa-hand-holding-heart text-emerald-600 mr-1"></i> Oui, avec plaisir
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="canOfferLift" value="Non" class="peer sr-only">
+                                    <div class="p-3 rounded-xl border border-slate-300 bg-white peer-checked:border-slate-700 peer-checked:bg-slate-100 text-center font-bold text-sm text-slate-800">
+                                        Non, désolé(e)
+                                    </div>
+                                </label>
+                            </div>
+                            <div id="offer-lift-sector-wrapper" class="hidden fade-in">
+                                <label for="offerSector" class="block text-xs font-bold text-slate-700 mb-1">
+                                    Secteur de départ et nombre de places disponibles :
+                                </label>
+                                <input type="text" id="offerSector" name="offerSector" placeholder="Ex: Charlesbourg / 2 places dispo"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                            </div>
+                        </div>
+
+                        <!-- Sous-question SI NON VÉHICULÉ (Besoin d'un lift) -->
+                        <div id="vehicle-no-options" class="hidden pt-2 border-t border-slate-200 space-y-3 fade-in">
+                            <p class="text-sm font-bold text-slate-800">As-tu besoin d'un lift ? <span class="text-brand-red">*</span></p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="needsLift" value="Oui" class="peer sr-only">
+                                    <div class="p-3 rounded-xl border-2 border-slate-200 bg-white peer-checked:border-brand-red peer-checked:bg-red-50 text-center font-bold text-sm text-slate-900">
+                                        <i class="fa-solid fa-thumbs-up text-brand-red mr-1"></i> Oui, j'ai besoin d'un lift
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="needsLift" value="Non" class="peer sr-only">
+                                    <div class="p-3 rounded-xl border-2 border-slate-200 bg-white peer-checked:border-slate-700 peer-checked:bg-slate-100 text-center font-bold text-sm text-slate-900">
+                                        Non, je me débrouille (bus / proche)
+                                    </div>
+                                </label>
+                            </div>
+                            <div id="need-lift-sector-wrapper" class="hidden fade-in">
+                                <label for="needSector" class="block text-xs font-bold text-slate-700 mb-1">
+                                    Ton secteur ou intersection approximative (pour organiser le lift) : <span class="text-brand-red">*</span>
+                                </label>
+                                <input type="text" id="needSector" name="needSector" placeholder="Ex: Beauport, Sainte-Foy, Limoilou, Galeries de la Capitale..."
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-red">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. Commentaires / Restrictions alimentaires -->
+                <div class="space-y-2">
+                    <label for="notes" class="block text-sm font-bold text-slate-700">
+                        Commentaire ou restriction alimentaire <span class="text-slate-400 font-normal">(optionnel)</span>
+                    </label>
+                    <textarea id="notes" name="notes" rows="2" placeholder="Allergies alimentaires (collation/repas), précision sur ton horaire, etc."
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-brand-red transition"></textarea>
+                </div>
+
+                <!-- Bouton de soumission -->
+                <div class="pt-2">
+                    <button type="submit" id="submit-btn"
+                        class="w-full py-4 px-6 rounded-xl bg-brand-red hover:bg-brand-redDark text-white font-black text-base uppercase tracking-wider shadow-lg shadow-red-600/20 transition transform active:scale-[0.99] flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span id="submit-btn-text">Envoyer ma réponse</span>
+                    </button>
+                    <p class="text-center text-xs text-slate-400 mt-2.5">
+                        <i class="fa-solid fa-shield-halved mr-1"></i> Tes informations sont transmises directement à l'équipe de gestion.
+                    </p>
+                </div>
+            </form>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VUE 2 : ESPACE GESTIONNAIRE                -->
+        <!-- ========================================== -->
+        <section id="view-manager" class="hidden space-y-6 fade-in">
+            
+            <!-- Écran de verrouillage NIP -->
+            <div id="manager-lock-screen" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10 max-w-md mx-auto text-center">
+                <div class="w-14 h-14 rounded-2xl bg-brand-black text-white flex items-center justify-center mx-auto mb-4 text-2xl shadow">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <h2 class="text-xl font-black text-slate-900 mb-1">Espace Gestionnaire</h2>
+                <p class="text-sm text-slate-500 mb-5">Entrez le code NIP pour accéder au tableau de bord et au QR Code.</p>
+                
+                <form id="pin-form" class="space-y-4">
+                    <input type="password" id="manager-pin-input" inputmode="numeric" maxlength="10" placeholder="Code NIP"
+                        class="w-full text-center text-2xl tracking-[0.4em] font-black px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-red">
+                    <button type="submit" class="w-full py-3 rounded-xl bg-brand-black hover:bg-slate-800 text-white font-bold text-sm transition cursor-pointer">
+                        Déverrouiller
+                    </button>
+                </form>
+
+                <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span>Code par défaut : <strong class="text-slate-800">252033</strong></span>
+                    <button type="button" id="quick-unlock-btn" class="text-brand-red font-bold hover:underline cursor-pointer">
+                        Accès rapide <i class="fa-solid fa-arrow-right ml-0.5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tableau de bord Gestionnaire (Déverrouillé) -->
+            <div id="manager-dashboard" class="hidden space-y-6">
+                
+                <!-- Barre d'actions supérieures -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                    <div>
+                        <h2 class="text-lg font-black text-slate-900 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            Tableau de bord Inventaire
+                        </h2>
+                        <p class="text-xs text-slate-500">Synchronisé en direct • Vendredi 8 janvier (Arrivée 5h30)</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="toggle-qr-panel-btn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-qrcode"></i> Affiche QR Code
+                        </button>
+                        <button type="button" id="export-csv-btn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                            <i class="fa-solid fa-file-excel"></i> Exporter CSV / Excel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Panneau Générateur de QR Code (Dépliable + Zone d'impression) -->
+                <div id="qr-panel" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                    <div class="flex flex-col md:flex-row items-center gap-6">
+                        <!-- Aperçu imprimable -->
+                        <div id="qr-print-area" class="bg-white border-2 border-brand-black rounded-2xl p-5 text-center shrink-0 shadow-xs max-w-xs w-full">
+                            <div class="flex justify-center mb-3">
+                                <div class="flex rounded-md overflow-hidden border border-black">
+                                    <span class="bg-black text-white text-[10px] font-black px-2 py-0.5">WINNERS 252</span>
+                                    <span class="bg-brand-red text-white text-[10px] font-black px-2 py-0.5">HOMESENSE 033</span>
+                                </div>
+                            </div>
+                            <h3 class="text-lg font-black uppercase tracking-tight text-slate-900 leading-none mb-1">INVENTAIRE</h3>
+                            <p class="text-xs font-bold text-brand-red mb-3">Vendredi 8 janvier • 5h30</p>
+                            
+                            <!-- Conteneur du vrai QR Code -->
+                            <div id="qrcode-container" class="flex justify-center items-center p-3 bg-white rounded-xl border border-slate-200 mx-auto w-fit"></div>
+                            
+                            <p class="text-xs font-extrabold text-slate-900 mt-3 uppercase">Scanne pour confirmer ta présence</p>
+                            <p class="text-[10px] text-slate-500 mt-0.5">Horaire • Véhicule • Besoin d'un lift</p>
+                        </div>
+
+                        <!-- Instructions & Boutons d'action QR -->
+                        <div class="space-y-3 flex-grow text-center md:text-left">
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-50 text-brand-red text-xs font-bold">
+                                <i class="fa-solid fa-print"></i> Prêt pour la salle de pause
+                            </div>
+                            <h3 class="text-lg font-extrabold text-slate-900">Partagez ce QR Code avec vos associés</h3>
+                            <p class="text-sm text-slate-600">
+                                Les associés n'ont qu'à pointer la caméra de leur téléphone vers ce code pour ouvrir directement le formulaire d'inscription sur mobile.
+                            </p>
+                            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs">
+                                <span id="current-url-display" class="truncate text-slate-600 font-mono"></span>
+                                <button type="button" id="copy-link-btn" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-100 shrink-0 cursor-pointer">
+                                    <i class="fa-regular fa-copy mr-1"></i> Copier
+                                </button>
+                            </div>
+                            <div class="flex flex-wrap justify-center md:justify-start gap-2.5 pt-1">
+                                <button type="button" id="print-qr-btn" class="px-4 py-2.5 rounded-xl bg-brand-red hover:bg-brand-redDark text-white font-bold text-xs transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                                    <i class="fa-solid fa-print"></i> Imprimer l'affiche QR
+                                </button>
+                                <button type="button" id="download-qr-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-download"></i> Télécharger l'image QR
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cartes de statistiques en temps réel -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold text-slate-500 uppercase">Total Réponses</span>
+                            <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center text-sm">
+                                <i class="fa-solid fa-users"></i>
+                            </span>
+                        </div>
+                        <p id="stat-total" class="text-2xl sm:text-3xl font-black text-slate-900">0</p>
+                        <p id="stat-absent" class="text-xs text-slate-500 mt-1">dont 0 absent(s)</p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-emerald-200">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold text-emerald-700 uppercase">Participants</span>
+                            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm">
+                                <i class="fa-solid fa-user-check"></i>
+                            </span>
+                        </div>
+                        <p id="stat-yes" class="text-2xl sm:text-3xl font-black text-emerald-700">0</p>
+                        <p id="stat-early" class="text-xs text-emerald-600 font-medium mt-1">0 dès 5h30</p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-200">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold text-blue-700 uppercase">Véhiculés</span>
+                            <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-sm">
+                                <i class="fa-solid fa-car"></i>
+                            </span>
+                        </div>
+                        <p id="stat-vehicles" class="text-2xl sm:text-3xl font-black text-blue-700">0</p>
+                        <p id="stat-offer-lift" class="text-xs text-blue-600 font-medium mt-1">0 offre(s) de lift</p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-red-200">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold text-brand-red uppercase">Besoins de Lift</span>
+                            <span class="w-8 h-8 rounded-lg bg-red-100 text-brand-red flex items-center justify-center text-sm">
+                                <i class="fa-solid fa-hand-holding-hand"></i>
+                            </span>
+                        </div>
+                        <p id="stat-need-lift" class="text-2xl sm:text-3xl font-black text-brand-red">0</p>
+                        <p class="text-xs text-slate-500 mt-1">À jumeler</p>
+                    </div>
+                </div>
+
+                <!-- Tableau des réponses & Filtres -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <!-- Filtres -->
+                        <div class="flex flex-wrap gap-1.5" id="filter-buttons">
+                            <button type="button" data-filter="all" class="filter-btn active px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-black text-white transition cursor-pointer">
+                                Tous
+                            </button>
+                            <button type="button" data-filter="yes" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                                Participants
+                            </button>
+                            <button type="button" data-filter="need-lift" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                                <i class="fa-solid fa-triangle-exclamation text-brand-red mr-1"></i> Besoin d'un lift
+                            </button>
+                            <button type="button" data-filter="offer-lift" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                                <i class="fa-solid fa-car text-blue-600 mr-1"></i> Offre un lift
+                            </button>
+                            <button type="button" data-filter="no" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                                Absents
+                            </button>
+                        </div>
+
+                        <!-- Barre de recherche -->
+                        <div class="relative w-full sm:w-56">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="search-input" placeholder="Rechercher un nom..."
+                                class="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-red">
+                        </div>
+                    </div>
+
+                    <!-- Liste / Tableau responsive -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                                    <th class="py-3 px-4">Associé(e)</th>
+                                    <th class="py-3 px-4">Statut & Horaire</th>
+                                    <th class="py-3 px-4">Transport / Lift</th>
+                                    <th class="py-3 px-4">Notes</th>
+                                    <th class="py-3 px-4 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="responses-tbody" class="divide-y divide-slate-100 text-sm">
+                                <tr>
+                                    <td colspan="5" class="py-8 text-center text-slate-400 text-sm">
+                                        <i class="fa-solid fa-spinner fa-spin mr-2"></i> Chargement des inscriptions...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pied de page -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-4 mt-8 no-print">
+        <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p class="font-semibold text-slate-700">Winners 252 • HomeSense 033 — Inventaire Vendredi 8 janvier</p>
+            <p id="connection-status" class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span> Connexion en cours...
+            </p>
+        </div>
+    </footer>
+
+    <!-- Script Principal avec Firebase Firestore -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Configuration globale fournie par l'environnement
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'winners252-homesense033-inventaire';
+        let firebaseConfig = null;
+        try {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                firebaseConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+            }
+        } catch (err) {
+            console.warn("Configuration Firebase invalide, passage en mode local:", err);
+        }
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let allResponses = [];
+        let currentFilter = 'all';
+        let searchQuery = '';
+        let editingDocId = null;
+        let pendingDeleteId = null;
+        let isManagerUnlocked = false;
+        let qrGenerated = false;
+
+        // Références DOM
+        const form = document.getElementById('inventory-form');
+        const confirmationCard = document.getElementById('confirmation-card');
+        const participatingDetails = document.getElementById('participating-details');
+        const customTimeWrapper = document.getElementById('custom-time-wrapper');
+        const vehicleYesOptions = document.getElementById('vehicle-yes-options');
+        const vehicleNoOptions = document.getElementById('vehicle-no-options');
+        const offerLiftSectorWrapper = document.getElementById('offer-lift-sector-wrapper');
+        const needLiftSectorWrapper = document.getElementById('need-lift-sector-wrapper');
+
+        // Initialisation immédiate des écouteurs UI avant toute opération réseau
+        function initApp() {
+            setupUIListeners();
+            generateQRCode();
+            initFirebase();
+        }
+
+        // Initialisation de Firebase en arrière-plan
+        async function initFirebase() {
+            if (!firebaseConfig) {
+                updateConnectionStatus(false, "Mode local actif (Aperçu)");
+                renderResponsesTable();
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Authentification obligatoire avant toute requête Firestore (Règle 3)
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                    if (user) {
+                        updateConnectionStatus(true, "Synchronisé en temps réel");
+                        subscribeToResponses();
+                    }
+                });
+            } catch (error) {
+                console.error("Erreur d'initialisation Firebase:", error);
+                updateConnectionStatus(false, "Mode hors-ligne");
+                renderResponsesTable();
+            }
+        }
+
+        // Écoute en temps réel de la collection publique de l'inventaire (Règles 1 et 2)
+        function subscribeToResponses() {
+            if (!db || !currentUser) return;
+
+            const responsesRef = collection(db, 'artifacts', appId, 'public', 'data', 'inventory_responses');
+            
+            onSnapshot(responsesRef, (snapshot) => {
+                const items = [];
+                snapshot.forEach((docSnap) => {
+                    items.push({ id: docSnap.id, ...docSnap.data() });
+                });
+
+                // Tri en mémoire par date de création décroissante (Règle 2 : pas de orderBy Firestore)
+                items.sort((a, b) => {
+                    const timeA = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.clientTimestamp || 0);
+                    const timeB = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.clientTimestamp || 0);
+                    return timeB - timeA;
+                });
+
+                allResponses = items;
+                updateDashboardStats();
+                renderResponsesTable();
+            }, (error) => {
+                console.error("Erreur onSnapshot:", error);
+                showToast("Erreur lors de la synchronisation des réponses.", "error");
+            });
+        }
+
+        // Bascule entre Vue Associé et Vue Gestionnaire
+        function switchView(viewName) {
+            const viewAssociate = document.getElementById('view-associate');
+            const viewManager = document.getElementById('view-manager');
+            const btnAssociate = document.getElementById('nav-associate-btn');
+            const btnManager = document.getElementById('nav-manager-btn');
+
+            if (viewName === 'manager') {
+                viewAssociate.classList.add('hidden');
+                viewManager.classList.remove('hidden');
+
+                btnManager.classList.remove('bg-slate-800', 'text-slate-200', 'border-slate-700');
+                btnManager.classList.add('bg-white', 'text-brand-black', 'shadow');
+
+                btnAssociate.classList.remove('bg-white', 'text-brand-black', 'shadow');
+                btnAssociate.classList.add('bg-slate-800', 'text-slate-200', 'border', 'border-slate-700');
+
+                if (!qrGenerated) {
+                    generateQRCode();
+                }
+                renderResponsesTable();
+            } else {
+                viewManager.classList.add('hidden');
+                viewAssociate.classList.remove('hidden');
+
+                btnAssociate.classList.remove('bg-slate-800', 'text-slate-200', 'border-slate-700');
+                btnAssociate.classList.add('bg-white', 'text-brand-black', 'shadow');
+
+                btnManager.classList.remove('bg-white', 'text-brand-black', 'shadow');
+                btnManager.classList.add('bg-slate-800', 'text-slate-200', 'border', 'border-slate-700');
+            }
+        }
+
+        // Déverrouillage du tableau de bord Gestionnaire
+        function unlockManager() {
+            isManagerUnlocked = true;
+            document.getElementById('manager-lock-screen').classList.add('hidden');
+            document.getElementById('manager-dashboard').classList.remove('hidden');
+            if (!qrGenerated) {
+                generateQRCode();
+            }
+            updateDashboardStats();
+            renderResponsesTable();
+            showToast("Espace gestionnaire déverrouillé", "success");
+        }
+
+        // Gestion de la logique conditionnelle du formulaire et de la navigation
+        function setupUIListeners() {
+            // Navigation entre Vue Associé et Vue Gestionnaire
+            const navAssociateBtn = document.getElementById('nav-associate-btn');
+            const navManagerBtn = document.getElementById('nav-manager-btn');
+
+            if (navAssociateBtn) {
+                navAssociateBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    switchView('associate');
+                });
+            }
+
+            if (navManagerBtn) {
+                navManagerBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    switchView('manager');
+                });
+            }
+
+            // Radio : Participation (Oui / Non)
+            document.querySelectorAll('input[name="participating"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    if (e.target.value === 'Oui') {
+                        participatingDetails.classList.remove('hidden');
+                    } else {
+                        participatingDetails.classList.add('hidden');
+                    }
+                });
+            });
+
+            // Radio : Heure d'arrivée
+            document.querySelectorAll('input[name="arrivalTime"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    if (e.target.value === 'Autre') {
+                        customTimeWrapper.classList.remove('hidden');
+                        document.getElementById('customTime').required = true;
+                    } else {
+                        customTimeWrapper.classList.add('hidden');
+                        document.getElementById('customTime').required = false;
+                    }
+                });
+            });
+
+            // Radio : Véhicule (Oui / Non)
+            document.querySelectorAll('input[name="hasVehicle"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    if (e.target.value === 'Oui') {
+                        vehicleYesOptions.classList.remove('hidden');
+                        vehicleNoOptions.classList.add('hidden');
+                    } else {
+                        vehicleNoOptions.classList.remove('hidden');
+                        vehicleYesOptions.classList.add('hidden');
+                    }
+                });
+            });
+
+            // Radio : Offre de lift
+            document.querySelectorAll('input[name="canOfferLift"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    if (e.target.value === 'Oui') {
+                        offerLiftSectorWrapper.classList.remove('hidden');
+                    } else {
+                        offerLiftSectorWrapper.classList.add('hidden');
+                    }
+                });
+            });
+
+            // Radio : Besoin d'un lift
+            document.querySelectorAll('input[name="needsLift"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    if (e.target.value === 'Oui') {
+                        needLiftSectorWrapper.classList.remove('hidden');
+                        document.getElementById('needSector').required = true;
+                    } else {
+                        needLiftSectorWrapper.classList.add('hidden');
+                        document.getElementById('needSector').required = false;
+                    }
+                });
+            });
+
+            // Soumission du formulaire
+            form.addEventListener('submit', handleFormSubmit);
+
+            // Boutons écran de confirmation
+            document.getElementById('btn-edit-response').addEventListener('click', () => {
+                confirmationCard.classList.add('hidden');
+                form.classList.remove('hidden');
+                document.getElementById('submit-btn-text').textContent = "Mettre à jour ma réponse";
+            });
+
+            document.getElementById('btn-new-response').addEventListener('click', () => {
+                resetFormState();
+                confirmationCard.classList.add('hidden');
+                form.classList.remove('hidden');
+            });
+
+            // Déverrouillage Gestionnaire
+            document.getElementById('pin-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const pin = document.getElementById('manager-pin-input').value.trim();
+                if (pin === '252033') {
+                    unlockManager();
+                } else {
+                    showToast("Code NIP incorrect. Indice : 252033", "error");
+                }
+            });
+
+            document.getElementById('quick-unlock-btn').addEventListener('click', (e) => {
+                e.preventDefault();
+                unlockManager();
+            });
+
+            // Actions QR Code
+            document.getElementById('toggle-qr-panel-btn').addEventListener('click', () => {
+                document.getElementById('qr-panel').classList.toggle('hidden');
+            });
+
+            document.getElementById('print-qr-btn').addEventListener('click', () => {
+                window.print();
+            });
+
+            document.getElementById('download-qr-btn').addEventListener('click', downloadQRImage);
+            document.getElementById('copy-link-btn').addEventListener('click', copyAppUrl);
+
+            // Filtres & Recherche du tableau
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-btn').forEach(b => {
+                        b.classList.remove('bg-brand-black', 'text-white');
+                        b.classList.add('bg-slate-100', 'text-slate-700');
+                    });
+                    btn.classList.remove('bg-slate-100', 'text-slate-700');
+                    btn.classList.add('bg-brand-black', 'text-white');
+                    currentFilter = btn.dataset.filter;
+                    renderResponsesTable();
+                });
+            });
+
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                searchQuery = e.target.value.toLowerCase().trim();
+                renderResponsesTable();
+            });
+
+            // Export CSV
+            document.getElementById('export-csv-btn').addEventListener('click', exportToCSV);
+
+            // Modal suppression
+            document.getElementById('cancel-delete-btn').addEventListener('click', closeDeleteModal);
+            document.getElementById('confirm-delete-btn').addEventListener('click', confirmDeleteEntry);
+        }
+
+        // Soumission & Validation du formulaire
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const fullName = document.getElementById('fullName').value.trim();
+            const participatingEl = document.querySelector('input[name="participating"]:checked');
+
+            if (!fullName || !participatingEl) {
+                showToast("Merci d'indiquer ton nom et si tu participes.", "error");
+                return;
+            }
+
+            const participating = participatingEl.value;
+            let arrivalTime = "";
+            let customTime = "";
+            let hasVehicle = "";
+            let canOfferLift = "";
+            let offerSector = "";
+            let needsLift = "";
+            let needSector = "";
+
+            if (participating === 'Oui') {
+                const arrivalEl = document.querySelector('input[name="arrivalTime"]:checked');
+                if (!arrivalEl) {
+                    showToast("Merci de sélectionner ton heure d'arrivée.", "error");
+                    return;
+                }
+                arrivalTime = arrivalEl.value;
+                if (arrivalTime === 'Autre') {
+                    customTime = document.getElementById('customTime').value.trim();
+                    if (!customTime) {
+                        showToast("Merci de préciser ton heure d'arrivée.", "error");
+                        return;
+                    }
+                }
+
+                const vehicleEl = document.querySelector('input[name="hasVehicle"]:checked');
+                if (!vehicleEl) {
+                    showToast("Merci d'indiquer si tu es véhiculé(e).", "error");
+                    return;
+                }
+                hasVehicle = vehicleEl.value;
+
+                if (hasVehicle === 'Oui') {
+                    const offerEl = document.querySelector('input[name="canOfferLift"]:checked');
+                    canOfferLift = offerEl ? offerEl.value : 'Non';
+                    if (canOfferLift === 'Oui') {
+                        offerSector = document.getElementById('offerSector').value.trim();
+                    }
+                } else {
+                    const needEl = document.querySelector('input[name="needsLift"]:checked');
+                    if (!needEl) {
+                        showToast("Merci d'indiquer si tu as besoin d'un lift.", "error");
+                        return;
+                    }
+                    needsLift = needEl.value;
+                    if (needsLift === 'Oui') {
+                        needSector = document.getElementById('needSector').value.trim();
+                        if (!needSector) {
+                            showToast("Merci d'indiquer ton secteur pour organiser le lift.", "error");
+                            return;
+                        }
+                    }
+                }
+            }
+
+            const notes = document.getElementById('notes').value.trim();
+
+            const payload = {
+                fullName,
+                participating,
+                arrivalTime: participating === 'Oui' ? (arrivalTime === 'Autre' ? `Autre: ${customTime}` : arrivalTime) : 'Absent(e)',
+                rawArrivalType: arrivalTime,
+                customTime,
+                hasVehicle,
+                canOfferLift,
+                offerSector,
+                needsLift,
+                needSector,
+                notes,
+                clientTimestamp: Date.now(),
+                updatedAt: serverTimestamp()
+            };
+
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-70');
+
+            try {
+                if (db && currentUser) {
+                    const responsesRef = collection(db, 'artifacts', appId, 'public', 'data', 'inventory_responses');
+                    if (editingDocId) {
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'inventory_responses', editingDocId);
+                        await updateDoc(docRef, payload);
+                        showToast("Ta réponse a été mise à jour !", "success");
+                    } else {
+                        payload.createdAt = serverTimestamp();
+                        payload.createdBy = currentUser.uid;
+                        const docRef = await addDoc(responsesRef, payload);
+                        editingDocId = docRef.id;
+                        showToast("Inscription enregistrée avec succès !", "success");
+                    }
+                } else {
+                    // Fallback en mémoire locale si aperçu sans Firebase
+                    if (editingDocId) {
+                        const idx = allResponses.findIndex(r => r.id === editingDocId);
+                        if (idx !== -1) allResponses[idx] = { ...allResponses[idx], ...payload };
+                    } else {
+                        editingDocId = 'local-' + Date.now();
+                        allResponses.unshift({ id: editingDocId, ...payload });
+                    }
+                    updateDashboardStats();
+                    renderResponsesTable();
+                    showToast("Inscription enregistrée (mode aperçu local).", "success");
+                }
+
+                showConfirmationScreen(payload);
+            } catch (error) {
+                console.error("Erreur lors de l'enregistrement:", error);
+                showToast("Une erreur est survenue lors de l'envoi. Réessaie.", "error");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-70');
+            }
+        }
+
+        // Afficher l'écran de confirmation avec récapitulatif
+        function showConfirmationScreen(data) {
+            document.getElementById('conf-name').textContent = data.fullName;
+
+            let transportText = "Non applicable (Absent)";
+            if (data.participating === 'Oui') {
+                if (data.hasVehicle === 'Oui') {
+                    transportText = data.canOfferLift === 'Oui'
+                        ? `Véhiculé • Offre un lift ${data.offerSector ? `(${escapeHtml(data.offerSector)})` : ''}`
+                        : `Véhiculé • Ne peut pas offrir de lift`;
+                } else {
+                    transportText = data.needsLift === 'Oui'
+                        ? `Besoin d'un lift • Secteur : ${escapeHtml(data.needSector)}`
+                        : `Non véhiculé • Se débrouille par ses propres moyens`;
+                }
+            }
+
+            document.getElementById('conf-summary').innerHTML = `
+                <div class="flex justify-between py-1 border-b border-slate-200">
+                    <span class="text-slate-500">Participation :</span>
+                    <span class="font-bold ${data.participating === 'Oui' ? 'text-emerald-700' : 'text-brand-red'}">${data.participating}</span>
+                </div>
+                ${data.participating === 'Oui' ? `
+                <div class="flex justify-between py-1 border-b border-slate-200">
+                    <span class="text-slate-500">Heure d'arrivée :</span>
+                    <span class="font-bold text-slate-900">${escapeHtml(data.arrivalTime)}</span>
+                </div>
+                <div class="flex justify-between py-1">
+                    <span class="text-slate-500">Transport :</span>
+                    <span class="font-semibold text-slate-900 text-right">${transportText}</span>
+                </div>
+                ` : ''}
+            `;
+
+            form.classList.add('hidden');
+            confirmationCard.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Réinitialiser le formulaire
+        function resetFormState() {
+            editingDocId = null;
+            form.reset();
+            participatingDetails.classList.add('hidden');
+            customTimeWrapper.classList.add('hidden');
+            vehicleYesOptions.classList.add('hidden');
+            vehicleNoOptions.classList.add('hidden');
+            offerLiftSectorWrapper.classList.add('hidden');
+            needLiftSectorWrapper.classList.add('hidden');
+            document.getElementById('submit-btn-text').textContent = "Envoyer ma réponse";
+        }
+
+        // Mise à jour des statistiques du tableau de bord
+        function updateDashboardStats() {
+            const total = allResponses.length;
+            const participants = allResponses.filter(r => r.participating === 'Oui');
+            const absents = allResponses.filter(r => r.participating === 'Non');
+            const earlyBirds = participants.filter(r => r.rawArrivalType && r.rawArrivalType.includes('5h30'));
+            const vehicles = participants.filter(r => r.hasVehicle === 'Oui');
+            const offerLift = vehicles.filter(r => r.canOfferLift === 'Oui');
+            const needLift = participants.filter(r => r.hasVehicle === 'Non' && r.needsLift === 'Oui');
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-absent').textContent = `dont ${absents.length} absent(s)`;
+            document.getElementById('stat-yes').textContent = participants.length;
+            document.getElementById('stat-early').textContent = `${earlyBirds.length} dès 5h30`;
+            document.getElementById('stat-vehicles').textContent = vehicles.length;
+            document.getElementById('stat-offer-lift').textContent = `${offerLift.length} offre(s) de lift`;
+            document.getElementById('stat-need-lift').textContent = needLift.length;
+        }
+
+        // Affichage du tableau filtré des réponses
+        function renderResponsesTable() {
+            const tbody = document.getElementById('responses-tbody');
+            if (!tbody) return;
+
+            const filtered = allResponses.filter(item => {
+                // Filtres par bouton
+                if (currentFilter === 'yes' && item.participating !== 'Oui') return false;
+                if (currentFilter === 'no' && item.participating !== 'Non') return false;
+                if (currentFilter === 'need-lift' && !(item.participating === 'Oui' && item.hasVehicle === 'Non' && item.needsLift === 'Oui')) return false;
+                if (currentFilter === 'offer-lift' && !(item.participating === 'Oui' && item.hasVehicle === 'Oui' && item.canOfferLift === 'Oui')) return false;
+
+                // Recherche texte
+                if (searchQuery) {
+                    const haystack = `${item.fullName || ''} ${item.needSector || ''} ${item.offerSector || ''} ${item.notes || ''}`.toLowerCase();
+                    if (!haystack.includes(searchQuery)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-10 text-center text-slate-400 text-sm">
+                            <i class="fa-regular fa-folder-open text-2xl mb-2 block"></i>
+                            Aucune réponse ne correspond à ce filtre pour le moment.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => {
+                const isYes = item.participating === 'Oui';
+
+                let transportHtml = `<span class="text-slate-400 text-xs">—</span>`;
+                if (isYes) {
+                    if (item.hasVehicle === 'Oui') {
+                        if (item.canOfferLift === 'Oui') {
+                            transportHtml = `
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-blue-100 text-blue-800">
+                                    <i class="fa-solid fa-car"></i> Offre un lift
+                                </span>
+                                ${item.offerSector ? `<p class="text-xs text-slate-600 mt-1"><i class="fa-solid fa-location-dot text-blue-500 mr-1"></i>${escapeHtml(item.offerSector)}</p>` : ''}
+                            `;
+                        } else {
+                            transportHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700"><i class="fa-solid fa-car"></i> Véhiculé (solo)</span>`;
+                        }
+                    } else {
+                        if (item.needsLift === 'Oui') {
+                            transportHtml = `
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-red-100 text-brand-red">
+                                    <i class="fa-solid fa-hand-holding-hand"></i> Besoin d'un lift
+                                </span>
+                                ${item.needSector ? `<p class="text-xs font-semibold text-slate-800 mt-1"><i class="fa-solid fa-location-dot text-brand-red mr-1"></i>${escapeHtml(item.needSector)}</p>` : ''}
+                            `;
+                        } else {
+                            transportHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-600"><i class="fa-solid fa-person-walking"></i> Autonome</span>`;
+                        }
+                    }
+                }
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-4 align-top">
+                            <p class="font-extrabold text-slate-900">${escapeHtml(item.fullName)}</p>
+                        </td>
+                        <td class="py-3.5 px-4 align-top">
+                            ${isYes 
+                                ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800"><i class="fa-solid fa-check"></i> Participe</span>
+                                   <p class="text-xs font-bold text-slate-700 mt-1"><i class="fa-regular fa-clock mr-1 text-slate-400"></i>${escapeHtml(item.arrivalTime)}</p>`
+                                : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700"><i class="fa-solid fa-xmark"></i> Absent(e)</span>`
+                            }
+                        </td>
+                        <td class="py-3.5 px-4 align-top">
+                            ${transportHtml}
+                        </td>
+                        <td class="py-3.5 px-4 align-top max-w-xs">
+                            ${item.notes ? `<p class="text-xs text-slate-600 italic">"${escapeHtml(item.notes)}"</p>` : `<span class="text-slate-300 text-xs">—</span>`}
+                        </td>
+                        <td class="py-3.5 px-4 align-top text-right">
+                            <button type="button" onclick="window.promptDeleteEntry('${item.id}', '${escapeHtml(item.fullName).replace(/'/g, "\\'")}')"
+                                class="p-2 rounded-lg text-slate-400 hover:text-brand-red hover:bg-red-50 transition cursor-pointer" title="Supprimer">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Génération du QR Code
+        function generateQRCode() {
+            const container = document.getElementById('qrcode-container');
+            const urlDisplay = document.getElementById('current-url-display');
+            if (!container) return;
+
+            const currentUrl = window.location.href.split('#')[0];
+            if (urlDisplay) urlDisplay.textContent = currentUrl;
+
+            container.innerHTML = '';
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(container, {
+                    text: currentUrl,
+                    width: 170,
+                    height: 170,
+                    colorDark: "#111111",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+                qrGenerated = true;
+            }
+        }
+
+        // Télécharger l'image du QR Code
+        function downloadQRImage() {
+            const canvas = document.querySelector('#qrcode-container canvas');
+            const img = document.querySelector('#qrcode-container img');
+            let dataUrl = null;
+
+            if (canvas) {
+                dataUrl = canvas.toDataURL("image/png");
+            } else if (img && img.src) {
+                dataUrl = img.src;
+            }
+
+            if (!dataUrl) {
+                showToast("QR Code non disponible au téléchargement.", "error");
+                return;
+            }
+
+            const link = document.createElement('a');
+            link.href = dataUrl;
+            link.download = 'QR-Inventaire-Winners252-HomeSense033.png';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("Image QR Code téléchargée !", "success");
+        }
+
+        // Copier le lien de l'application (avec document.execCommand pour compatibilité iframe)
+        function copyAppUrl() {
+            const currentUrl = window.location.href.split('#')[0];
+            const tempInput = document.createElement('input');
+            tempInput.value = currentUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast("Lien du sondage copié dans le presse-papiers !", "success");
+            } catch (err) {
+                showToast("Impossible de copier automatiquement le lien.", "error");
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // Exportation CSV compatible Excel (encodage UTF-8 avec BOM)
+        function exportToCSV() {
+            if (allResponses.length === 0) {
+                showToast("Aucune donnée à exporter pour le moment.", "error");
+                return;
+            }
+
+            const headers = [
+                "Prénom et Nom",
+                "Participe",
+                "Heure d'arrivée",
+                "Véhiculé(e)",
+                "Offre un lift",
+                "Secteur offre lift",
+                "Besoin d'un lift",
+                "Secteur besoin lift",
+                "Commentaires / Restrictions"
+            ];
+
+            const rows = allResponses.map(r => [
+                r.fullName || "",
+                r.participating || "",
+                r.arrivalTime || "",
+                r.hasVehicle || "",
+                r.canOfferLift || "",
+                r.offerSector || "",
+                r.needsLift || "",
+                r.needSector || "",
+                r.notes || ""
+            ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(";"));
+
+            const csvContent = "\uFEFF" + [headers.join(";"), ...rows].join("\n");
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `Inventaire_Winners252_HomeSense033_${new Date().toISOString().slice(0, 10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast("Fichier CSV exporté avec succès !", "success");
+        }
+
+        // Gestion de la modal de suppression
+        window.promptDeleteEntry = function(id, name) {
+            pendingDeleteId = id;
+            document.getElementById('delete-target-name').textContent = name;
+            const modal = document.getElementById('delete-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        function closeDeleteModal() {
+            pendingDeleteId = null;
+            const modal = document.getElementById('delete-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function confirmDeleteEntry() {
+            if (!pendingDeleteId) return;
+            const idToDelete = pendingDeleteId;
+            closeDeleteModal();
+
+            try {
+                if (db && currentUser && !idToDelete.startsWith('local-')) {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'inventory_responses', idToDelete));
+                } else {
+                    allResponses = allResponses.filter(r => r.id !== idToDelete);
+                    updateDashboardStats();
+                    renderResponsesTable();
+                }
+                showToast("Réponse supprimée.", "success");
+            } catch (error) {
+                console.error("Erreur suppression:", error);
+                showToast("Erreur lors de la suppression.", "error");
+            }
+        }
+
+        // Indicateur de statut de connexion
+        function updateConnectionStatus(isOnline, text) {
+            const el = document.getElementById('connection-status');
+            if (!el) return;
+            el.innerHTML = isOnline
+                ? `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> ${text}`
+                : `<span class="w-2 h-2 rounded-full bg-amber-500"></span> ${text}`;
+        }
+
+        // Notifications Toast personnalisées
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            const bgClass = type === 'error' ? 'bg-brand-red text-white' : (type === 'success' ? 'bg-emerald-700 text-white' : 'bg-slate-900 text-white');
+            const iconClass = type === 'error' ? 'fa-circle-exclamation' : (type === 'success' ? 'fa-circle-check' : 'fa-circle-info');
+
+            toast.className = `${bgClass} px-4 py-3 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2.5 pointer-events-auto fade-in`;
+            toast.innerHTML = `<i class="fa-solid ${iconClass} text-sm"></i><span>${escapeHtml(message)}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Échappement HTML sécurisé
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Démarrer au chargement du DOM
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
