@@ -24,10 +24,9 @@
                     },
                     colors: {
                         brand: {
-                            red: '#C8102E',      // Rouge HomeSense / Affiche
-                            redDark: '#9E0B22',
-                            black: '#111111',    // Noir Winners
-                            slate: '#1E293B',
+                            black: '#111111',
+                            red: '#C8102E',
+                            redDark: '#9E0B22'
                         }
                     }
                 }
@@ -37,29 +36,26 @@
 
     <style>
         body {
-            background-color: #F1F5F9;
-            color: #0F172A;
-            -webkit-tap-highlight-color: transparent;
+            background-color: #f8fafc;
+            color: #0f172a;
         }
-
-        /* Animations fluides */
         .fade-in {
-            animation: fadeIn 0.25s ease-out forwards;
+            animation: fadeIn 0.25s ease-out;
         }
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
+            from { opacity: 0; transform: translateY(4px); }
             to { opacity: 1; transform: translateY(0); }
         }
-
-        /* Styles d'impression spécifiques pour l'affiche QR Code */
+        /* Styles d'impression spécifiques pour l'affiche QR Code et le Planning des Équipes */
         @media print {
             body * {
                 visibility: hidden;
             }
-            #qr-print-area, #qr-print-area * {
+            body.print-qr #qr-print-area,
+            body.print-qr #qr-print-area * {
                 visibility: visible;
             }
-            #qr-print-area {
+            body.print-qr #qr-print-area {
                 position: fixed;
                 left: 0;
                 top: 0;
@@ -72,6 +68,34 @@
                 background: white !important;
                 padding: 2rem;
                 z-index: 9999;
+            }
+
+            body.print-teams #teams-print-area,
+            body.print-teams #teams-print-area * {
+                visibility: visible;
+            }
+            body.print-teams #teams-print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                padding: 1rem;
+                z-index: 9999;
+            }
+            body.print-teams .team-card-print {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                border: 1px solid #cbd5e1 !important;
+                margin-bottom: 1rem;
+            }
+            body.print-teams input,
+            body.print-teams select {
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+                appearance: none;
+                -webkit-appearance: none;
             }
             .no-print {
                 display: none !important;
@@ -140,12 +164,12 @@
     </header>
 
     <!-- Contenu Principal -->
-    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6">
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6">
 
         <!-- ========================================== -->
         <!-- VUE 1 : FORMULAIRE ASSOCIÉ                 -->
         <!-- ========================================== -->
-        <section id="view-associate" class="fade-in">
+        <section id="view-associate" class="max-w-4xl mx-auto fade-in">
             <!-- Bannière d'information de l'événement -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6">
                 <div class="bg-gradient-to-r from-brand-black via-slate-900 to-brand-red p-5 text-white">
@@ -426,197 +450,305 @@
         <!-- ========================================== -->
         <section id="view-manager" class="hidden space-y-6 fade-in">
             
-            <!-- Écran de verrouillage NIP -->
+            <!-- Écran de verrouillage NIP (Sécurisé sans indice ni accès rapide) -->
             <div id="manager-lock-screen" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10 max-w-md mx-auto text-center">
                 <div class="w-14 h-14 rounded-2xl bg-brand-black text-white flex items-center justify-center mx-auto mb-4 text-2xl shadow">
                     <i class="fa-solid fa-lock"></i>
                 </div>
                 <h2 class="text-xl font-black text-slate-900 mb-1">Espace Gestionnaire</h2>
-                <p class="text-sm text-slate-500 mb-5">Entrez le code NIP pour accéder au tableau de bord et au QR Code.</p>
+                <p class="text-sm text-slate-500 mb-6">Entrez votre code NIP gestionnaire pour accéder aux inscriptions, aux équipes et au QR Code.</p>
                 
                 <form id="pin-form" class="space-y-4">
-                    <input type="password" id="manager-pin-input" inputmode="numeric" maxlength="10" placeholder="Code NIP"
+                    <input type="password" id="manager-pin-input" inputmode="numeric" maxlength="10" placeholder="••••••" required
                         class="w-full text-center text-2xl tracking-[0.4em] font-black px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-red">
-                    <button type="submit" class="w-full py-3 rounded-xl bg-brand-black hover:bg-slate-800 text-white font-bold text-sm transition cursor-pointer">
-                        Déverrouiller
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-black hover:bg-slate-800 text-white font-bold text-sm transition cursor-pointer shadow-sm">
+                        <i class="fa-solid fa-unlock-keyhole mr-1.5"></i> Déverrouiller
                     </button>
                 </form>
-
-                <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                    <span>Code par défaut : <strong class="text-slate-800">directeur</strong></span>
-                    <button type="button" id="quick-unlock-btn" class="text-brand-red font-bold hover:underline cursor-pointer">
-                        Accès rapide <i class="fa-solid fa-arrow-right ml-0.5"></i>
-                    </button>
-                </div>
             </div>
 
             <!-- Tableau de bord Gestionnaire (Déverrouillé) -->
             <div id="manager-dashboard" class="hidden space-y-6">
                 
-                <!-- Barre d'actions supérieures -->
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                <!-- Barre de navigation des sous-sections Gestionnaire -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div>
                         <h2 class="text-lg font-black text-slate-900 flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                            Tableau de bord Inventaire
+                            Tableau de bord Gestionnaire
                         </h2>
-                        <p class="text-xs text-slate-500">Synchronisé en direct • Vendredi 8 janvier (Arrivée 5h30)</p>
+                        <p class="text-xs text-slate-500">Winners 252 • HomeSense 033 — Vendredi 8 janvier (Arrivée 5h30)</p>
                     </div>
+
+                    <!-- Onglets Gestionnaire -->
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" id="toggle-qr-panel-btn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition flex items-center gap-1.5 cursor-pointer">
+                        <button type="button" data-mtab="responses" class="manager-tab-btn px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-brand-black text-white transition flex items-center gap-1.5 cursor-pointer shadow-xs">
+                            <i class="fa-solid fa-list-check"></i> Réponses Sondage
+                        </button>
+                        <button type="button" data-mtab="teams" class="manager-tab-btn px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-people-group text-brand-red"></i> Équipes & Horaires
+                        </button>
+                        <button type="button" data-mtab="qrcode" class="manager-tab-btn px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5 cursor-pointer">
                             <i class="fa-solid fa-qrcode"></i> Affiche QR Code
                         </button>
-                        <button type="button" id="export-csv-btn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition flex items-center gap-1.5 shadow-sm cursor-pointer">
-                            <i class="fa-solid fa-file-excel"></i> Exporter CSV / Excel
-                        </button>
                     </div>
                 </div>
 
-                <!-- Panneau Générateur de QR Code (Dépliable + Zone d'impression) -->
-                <div id="qr-panel" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
-                    <div class="flex flex-col md:flex-row items-center gap-6">
-                        <!-- Aperçu imprimable -->
-                        <div id="qr-print-area" class="bg-white border-2 border-brand-black rounded-2xl p-5 text-center shrink-0 shadow-xs max-w-xs w-full">
-                            <div class="flex justify-center mb-3">
-                                <div class="flex rounded-md overflow-hidden border border-black">
-                                    <span class="bg-black text-white text-[10px] font-black px-2 py-0.5">WINNERS 252</span>
-                                    <span class="bg-brand-red text-white text-[10px] font-black px-2 py-0.5">HOMESENSE 033</span>
+                <!-- ========================================== -->
+                <!-- ONGLET A : RÉPONSES DU SONDAGE             -->
+                <!-- ========================================== -->
+                <div id="mtab-responses" class="space-y-6 fade-in">
+                    <!-- Cartes de statistiques en temps réel -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-bold text-slate-500 uppercase">Total Réponses</span>
+                                <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center text-sm">
+                                    <i class="fa-solid fa-users"></i>
+                                </span>
+                            </div>
+                            <p id="stat-total" class="text-2xl sm:text-3xl font-black text-slate-900">0</p>
+                            <p id="stat-absent" class="text-xs text-slate-500 mt-1">dont 0 absent(s)</p>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-emerald-200">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-bold text-emerald-700 uppercase">Participants</span>
+                                <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm">
+                                    <i class="fa-solid fa-user-check"></i>
+                                </span>
+                            </div>
+                            <p id="stat-yes" class="text-2xl sm:text-3xl font-black text-emerald-700">0</p>
+                            <p id="stat-early" class="text-xs text-emerald-600 font-medium mt-1">0 dès 5h30</p>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-200">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-bold text-blue-700 uppercase">Véhiculés</span>
+                                <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-sm">
+                                    <i class="fa-solid fa-car"></i>
+                                </span>
+                            </div>
+                            <p id="stat-vehicles" class="text-2xl sm:text-3xl font-black text-blue-700">0</p>
+                            <p id="stat-offer-lift" class="text-xs text-blue-600 font-medium mt-1">0 offre(s) de lift</p>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-red-200">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-bold text-brand-red uppercase">Besoins de Lift</span>
+                                <span class="w-8 h-8 rounded-lg bg-red-100 text-brand-red flex items-center justify-center text-sm">
+                                    <i class="fa-solid fa-hand-holding-hand"></i>
+                                </span>
+                            </div>
+                            <p id="stat-need-lift" class="text-2xl sm:text-3xl font-black text-brand-red">0</p>
+                            <p class="text-xs text-slate-500 mt-1">À jumeler</p>
+                        </div>
+                    </div>
+
+                    <!-- Tableau des réponses & Filtres -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                            <!-- Filtres -->
+                            <div class="flex flex-wrap gap-1.5" id="filter-buttons">
+                                <button type="button" data-filter="all" class="filter-btn active px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-black text-white transition cursor-pointer">
+                                    Tous
+                                </button>
+                                <button type="button" data-filter="yes" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                                    Participants
+                                </button>
+                                <button type="button" data-filter="need-lift" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                                    <i class="fa-solid fa-triangle-exclamation text-brand-red mr-1"></i> Besoin d'un lift
+                                </button>
+                                <button type="button" data-filter="offer-lift" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                                    <i class="fa-solid fa-car text-blue-600 mr-1"></i> Offre un lift
+                                </button>
+                                <button type="button" data-filter="no" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                                    Absents
+                                </button>
+                            </div>
+
+                            <!-- Recherche & Export CSV -->
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div class="relative flex-grow sm:w-52">
+                                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                    <input type="text" id="search-input" placeholder="Rechercher un nom..."
+                                        class="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-red">
+                                </div>
+                                <button type="button" id="export-csv-btn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition flex items-center gap-1.5 shadow-xs cursor-pointer shrink-0">
+                                    <i class="fa-solid fa-file-excel"></i> Exporter CSV
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Liste / Tableau responsive -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                                        <th class="py-3 px-4">Associé(e)</th>
+                                        <th class="py-3 px-4">Statut & Horaire</th>
+                                        <th class="py-3 px-4">Transport / Lift</th>
+                                        <th class="py-3 px-4">Notes</th>
+                                        <th class="py-3 px-4 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="responses-tbody" class="divide-y divide-slate-100 text-sm">
+                                    <tr>
+                                        <td colspan="5" class="py-8 text-center text-slate-400 text-sm">
+                                            <i class="fa-solid fa-spinner fa-spin mr-2"></i> Chargement des inscriptions...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- ONGLET B : ÉQUIPES & HORAIRES              -->
+                <!-- ========================================== -->
+                <div id="mtab-teams" class="hidden space-y-6 fade-in">
+                    
+                    <!-- Barre d'outils & Compteurs récapitulatifs -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-base sm:text-lg font-black text-slate-900">Planification des Équipes & Horaires</h3>
+                                <p class="text-xs text-slate-500">Jusqu'à 14 équipes d'inventaire (1 capitaine + 6 associés), 2 stations de réétiquetage et 2 équipes entrepôt.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" id="add-team-btn" class="px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-brand-red hover:bg-brand-redDark text-white transition flex items-center gap-1.5 shadow-xs cursor-pointer">
+                                    <i class="fa-solid fa-plus"></i> Ajouter une équipe (<span id="team-count-badge">4</span>/14)
+                                </button>
+                                <button type="button" id="print-teams-btn" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition flex items-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-print"></i> Imprimer le planning
+                                </button>
+                                <button type="button" id="export-teams-csv-btn" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-1.5 shadow-xs cursor-pointer">
+                                    <i class="fa-solid fa-file-csv"></i> Exporter les équipes (CSV)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 4 Indicateurs de planification -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                <p class="text-[11px] font-bold uppercase text-slate-500">Participants Inscrits</p>
+                                <p id="plan-stat-registered" class="text-xl font-black text-slate-900 mt-0.5">0</p>
+                            </div>
+                            <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200">
+                                <p class="text-[11px] font-bold uppercase text-emerald-700">Personnes Placées</p>
+                                <p id="plan-stat-placed" class="text-xl font-black text-emerald-700 mt-0.5">0</p>
+                            </div>
+                            <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+                                <p class="text-[11px] font-bold uppercase text-amber-700">Reste à Placer</p>
+                                <p id="plan-stat-unplaced" class="text-xl font-black text-amber-700 mt-0.5">0</p>
+                            </div>
+                            <div class="bg-blue-50 p-3 rounded-xl border border-blue-200">
+                                <p class="text-[11px] font-bold uppercase text-blue-700">Total Heures Nettes</p>
+                                <p id="plan-stat-hours" class="text-xl font-black text-blue-700 mt-0.5">0h00</p>
+                            </div>
+                        </div>
+
+                        <!-- Liste dynamique des suggestions (Associés inscrits "Oui") -->
+                        <datalist id="associates-datalist"></datalist>
+                    </div>
+
+                    <!-- ZONE IMPRIMABLE DU PLANNING COMPLET -->
+                    <div id="teams-print-area" class="space-y-8">
+                        <div class="hidden print:block border-b-2 border-black pb-3 mb-4">
+                            <h1 class="text-xl font-black uppercase">WINNERS 252 / HOMESENSE 033 — PLANNING DES ÉQUIPES D'INVENTAIRE</h1>
+                            <p class="text-xs font-semibold text-slate-700">Vendredi 8 janvier • Arrivée 5h30 • Début du scan 6h00</p>
+                        </div>
+
+                        <!-- 1. SECTION ÉQUIPES D'INVENTAIRE (1 à 14) -->
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-sm font-black uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-lg bg-brand-black text-white flex items-center justify-center text-xs">
+                                        <i class="fa-solid fa-barcode"></i>
+                                    </span>
+                                    Équipes d'Inventaire (1 Capitaine + max 6 Associés)
+                                </h4>
+                                <span id="teams-save-indicator" class="text-xs font-semibold text-emerald-600 no-print">
+                                    <i class="fa-solid fa-cloud-check mr-1"></i> Sauvegarde automatique
+                                </span>
+                            </div>
+                            <div id="inventory-teams-container" class="space-y-4"></div>
+                        </div>
+
+                        <!-- 2. SECTION STATIONS DE RÉÉTIQUETAGE (WINNERS 252 & HOMESENSE 033) -->
+                        <div class="space-y-4 pt-2">
+                            <h4 class="text-sm font-black uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-brand-red text-white flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-tags"></i>
+                                </span>
+                                Stations de Réétiquetage (2 Associés max + 1 Directeur de support)
+                            </h4>
+                            <div id="relabeling-stations-container" class="grid grid-cols-1 xl:grid-cols-2 gap-4"></div>
+                        </div>
+
+                        <!-- 3. SECTION ÉQUIPES ENTREPÔT (1 & 2) -->
+                        <div class="space-y-4 pt-2">
+                            <h4 class="text-sm font-black uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-amber-600 text-white flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-boxes-stacked"></i>
+                                </span>
+                                Équipes Entrepôt (2 Équipes • 1 Capitaine + max 6 Associés)
+                            </h4>
+                            <div id="warehouse-teams-container" class="space-y-4"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- ONGLET C : AFFICHE QR CODE                 -->
+                <!-- ========================================== -->
+                <div id="mtab-qrcode" class="hidden fade-in">
+                    <div id="qr-panel" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                        <div class="flex flex-col md:flex-row items-center gap-6">
+                            <!-- Aperçu imprimable -->
+                            <div id="qr-print-area" class="bg-white border-2 border-brand-black rounded-2xl p-5 text-center shrink-0 shadow-xs max-w-xs w-full">
+                                <div class="flex justify-center mb-3">
+                                    <div class="flex rounded-md overflow-hidden border border-black">
+                                        <span class="bg-black text-white text-[10px] font-black px-2 py-0.5">WINNERS 252</span>
+                                        <span class="bg-brand-red text-white text-[10px] font-black px-2 py-0.5">HOMESENSE 033</span>
+                                    </div>
+                                </div>
+                                <h3 class="text-lg font-black uppercase tracking-tight text-slate-900 leading-none mb-1">INVENTAIRE</h3>
+                                <p class="text-xs font-bold text-brand-red mb-3">Vendredi 8 janvier • 5h30</p>
+                                
+                                <!-- Conteneur du vrai QR Code -->
+                                <div id="qrcode-container" class="flex justify-center items-center p-3 bg-white rounded-xl border border-slate-200 mx-auto w-fit"></div>
+                                
+                                <p class="text-xs font-extrabold text-slate-900 mt-3 uppercase">Scanne pour confirmer ta présence</p>
+                                <p class="text-[10px] text-slate-500 mt-0.5">Horaire • Véhicule • Besoin d'un lift</p>
+                            </div>
+
+                            <!-- Instructions & Boutons d'action QR -->
+                            <div class="space-y-3 flex-grow text-center md:text-left">
+                                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-50 text-brand-red text-xs font-bold">
+                                    <i class="fa-solid fa-print"></i> Prêt pour la salle de pause
+                                </div>
+                                <h3 class="text-lg font-extrabold text-slate-900">Partagez ce QR Code avec vos associés</h3>
+                                <p class="text-sm text-slate-600">
+                                    Les associés n'ont qu'à pointer la caméra de leur téléphone vers ce code pour ouvrir directement le formulaire d'inscription sur mobile.
+                                </p>
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs">
+                                    <span id="current-url-display" class="truncate text-slate-600 font-mono"></span>
+                                    <button type="button" id="copy-link-btn" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-100 shrink-0 cursor-pointer">
+                                        <i class="fa-regular fa-copy mr-1"></i> Copier
+                                    </button>
+                                </div>
+                                <div class="flex flex-wrap justify-center md:justify-start gap-2.5 pt-1">
+                                    <button type="button" id="print-qr-btn" class="px-4 py-2.5 rounded-xl bg-brand-red hover:bg-brand-redDark text-white font-bold text-xs transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                                        <i class="fa-solid fa-print"></i> Imprimer l'affiche QR
+                                    </button>
+                                    <button type="button" id="download-qr-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer">
+                                        <i class="fa-solid fa-download"></i> Télécharger l'image QR
+                                    </button>
                                 </div>
                             </div>
-                            <h3 class="text-lg font-black uppercase tracking-tight text-slate-900 leading-none mb-1">INVENTAIRE</h3>
-                            <p class="text-xs font-bold text-brand-red mb-3">Vendredi 8 janvier • 5h30</p>
-                            
-                            <!-- Conteneur du vrai QR Code -->
-                            <div id="qrcode-container" class="flex justify-center items-center p-3 bg-white rounded-xl border border-slate-200 mx-auto w-fit"></div>
-                            
-                            <p class="text-xs font-extrabold text-slate-900 mt-3 uppercase">Scanne pour confirmer ta présence</p>
-                            <p class="text-[10px] text-slate-500 mt-0.5">Horaire • Véhicule • Besoin d'un lift</p>
                         </div>
-
-                        <!-- Instructions & Boutons d'action QR -->
-                        <div class="space-y-3 flex-grow text-center md:text-left">
-                            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-50 text-brand-red text-xs font-bold">
-                                <i class="fa-solid fa-print"></i> Prêt pour la salle de pause
-                            </div>
-                            <h3 class="text-lg font-extrabold text-slate-900">Partagez ce QR Code avec vos associés</h3>
-                            <p class="text-sm text-slate-600">
-                                Les associés n'ont qu'à pointer la caméra de leur téléphone vers ce code pour ouvrir directement le formulaire d'inscription sur mobile.
-                            </p>
-                            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs">
-                                <span id="current-url-display" class="truncate text-slate-600 font-mono"></span>
-                                <button type="button" id="copy-link-btn" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-100 shrink-0 cursor-pointer">
-                                    <i class="fa-regular fa-copy mr-1"></i> Copier
-                                </button>
-                            </div>
-                            <div class="flex flex-wrap justify-center md:justify-start gap-2.5 pt-1">
-                                <button type="button" id="print-qr-btn" class="px-4 py-2.5 rounded-xl bg-brand-red hover:bg-brand-redDark text-white font-bold text-xs transition flex items-center gap-1.5 shadow-sm cursor-pointer">
-                                    <i class="fa-solid fa-print"></i> Imprimer l'affiche QR
-                                </button>
-                                <button type="button" id="download-qr-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer">
-                                    <i class="fa-solid fa-download"></i> Télécharger l'image QR
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Cartes de statistiques en temps réel -->
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-xs font-bold text-slate-500 uppercase">Total Réponses</span>
-                            <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center text-sm">
-                                <i class="fa-solid fa-users"></i>
-                            </span>
-                        </div>
-                        <p id="stat-total" class="text-2xl sm:text-3xl font-black text-slate-900">0</p>
-                        <p id="stat-absent" class="text-xs text-slate-500 mt-1">dont 0 absent(s)</p>
-                    </div>
-
-                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-emerald-200">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-xs font-bold text-emerald-700 uppercase">Participants</span>
-                            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm">
-                                <i class="fa-solid fa-user-check"></i>
-                            </span>
-                        </div>
-                        <p id="stat-yes" class="text-2xl sm:text-3xl font-black text-emerald-700">0</p>
-                        <p id="stat-early" class="text-xs text-emerald-600 font-medium mt-1">0 dès 5h30</p>
-                    </div>
-
-                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-200">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-xs font-bold text-blue-700 uppercase">Véhiculés</span>
-                            <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-sm">
-                                <i class="fa-solid fa-car"></i>
-                            </span>
-                        </div>
-                        <p id="stat-vehicles" class="text-2xl sm:text-3xl font-black text-blue-700">0</p>
-                        <p id="stat-offer-lift" class="text-xs text-blue-600 font-medium mt-1">0 offre(s) de lift</p>
-                    </div>
-
-                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-red-200">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-xs font-bold text-brand-red uppercase">Besoins de Lift</span>
-                            <span class="w-8 h-8 rounded-lg bg-red-100 text-brand-red flex items-center justify-center text-sm">
-                                <i class="fa-solid fa-hand-holding-hand"></i>
-                            </span>
-                        </div>
-                        <p id="stat-need-lift" class="text-2xl sm:text-3xl font-black text-brand-red">0</p>
-                        <p class="text-xs text-slate-500 mt-1">À jumeler</p>
-                    </div>
-                </div>
-
-                <!-- Tableau des réponses & Filtres -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                    <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <!-- Filtres -->
-                        <div class="flex flex-wrap gap-1.5" id="filter-buttons">
-                            <button type="button" data-filter="all" class="filter-btn active px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-black text-white transition cursor-pointer">
-                                Tous
-                            </button>
-                            <button type="button" data-filter="yes" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
-                                Participants
-                            </button>
-                            <button type="button" data-filter="need-lift" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
-                                <i class="fa-solid fa-triangle-exclamation text-brand-red mr-1"></i> Besoin d'un lift
-                            </button>
-                            <button type="button" data-filter="offer-lift" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
-                                <i class="fa-solid fa-car text-blue-600 mr-1"></i> Offre un lift
-                            </button>
-                            <button type="button" data-filter="no" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
-                                Absents
-                            </button>
-                        </div>
-
-                        <!-- Barre de recherche -->
-                        <div class="relative w-full sm:w-56">
-                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                            <input type="text" id="search-input" placeholder="Rechercher un nom..."
-                                class="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-red">
-                        </div>
-                    </div>
-
-                    <!-- Liste / Tableau responsive -->
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-                                    <th class="py-3 px-4">Associé(e)</th>
-                                    <th class="py-3 px-4">Statut & Horaire</th>
-                                    <th class="py-3 px-4">Transport / Lift</th>
-                                    <th class="py-3 px-4">Notes</th>
-                                    <th class="py-3 px-4 text-right">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="responses-tbody" class="divide-y divide-slate-100 text-sm">
-                                <tr>
-                                    <td colspan="5" class="py-8 text-center text-slate-400 text-sm">
-                                        <i class="fa-solid fa-spinner fa-spin mr-2"></i> Chargement des inscriptions...
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
                     </div>
                 </div>
 
@@ -639,7 +771,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // Configuration globale fournie par l'environnement
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'winners252-homesense033-inventaire';
@@ -662,6 +794,99 @@
         let pendingDeleteId = null;
         let isManagerUnlocked = false;
         let qrGenerated = false;
+        let savePlanTimeout = null;
+
+        // Structure d'état par défaut du Planning des Équipes
+        function createEmptySlot(role) {
+            return {
+                role,
+                name: '',
+                startTime: '',
+                endTime: '',
+                breakStart: '',
+                breakEnd: ''
+            };
+        }
+
+        function createDefaultTeam(index) {
+            return {
+                id: `team-${index}`,
+                name: `Équipe ${index}`,
+                sector: '',
+                slots: [
+                    createEmptySlot('Capitaine'),
+                    createEmptySlot('Associé 1'),
+                    createEmptySlot('Associé 2'),
+                    createEmptySlot('Associé 3'),
+                    createEmptySlot('Associé 4'),
+                    createEmptySlot('Associé 5'),
+                    createEmptySlot('Associé 6')
+                ]
+            };
+        }
+
+        let teamPlan = {
+            teams: [
+                createDefaultTeam(1),
+                createDefaultTeam(2),
+                createDefaultTeam(3),
+                createDefaultTeam(4)
+            ],
+            relabeling: [
+                {
+                    id: 'relab-winners',
+                    title: 'Station Réétiquetage — Winners 252',
+                    badge: 'WINNERS 252',
+                    theme: 'black',
+                    slots: [
+                        createEmptySlot('Directeur de support'),
+                        createEmptySlot('Associé(e) 1'),
+                        createEmptySlot('Associé(e) 2')
+                    ]
+                },
+                {
+                    id: 'relab-homesense',
+                    title: 'Station Réétiquetage — HomeSense 033',
+                    badge: 'HOMESENSE 033',
+                    theme: 'red',
+                    slots: [
+                        createEmptySlot('Directeur de support'),
+                        createEmptySlot('Associé(e) 1'),
+                        createEmptySlot('Associé(e) 2')
+                    ]
+                }
+            ],
+            warehouse: [
+                {
+                    id: 'warehouse-1',
+                    name: 'Équipe Entrepôt 1',
+                    sector: 'Réserve / Backstore 1',
+                    slots: [
+                        createEmptySlot('Capitaine'),
+                        createEmptySlot('Associé 1'),
+                        createEmptySlot('Associé 2'),
+                        createEmptySlot('Associé 3'),
+                        createEmptySlot('Associé 4'),
+                        createEmptySlot('Associé 5'),
+                        createEmptySlot('Associé 6')
+                    ]
+                },
+                {
+                    id: 'warehouse-2',
+                    name: 'Équipe Entrepôt 2',
+                    sector: 'Réserve / Backstore 2',
+                    slots: [
+                        createEmptySlot('Capitaine'),
+                        createEmptySlot('Associé 1'),
+                        createEmptySlot('Associé 2'),
+                        createEmptySlot('Associé 3'),
+                        createEmptySlot('Associé 4'),
+                        createEmptySlot('Associé 5'),
+                        createEmptySlot('Associé 6')
+                    ]
+                }
+            ]
+        };
 
         // Références DOM
         const form = document.getElementById('inventory-form');
@@ -677,6 +902,7 @@
         function initApp() {
             setupUIListeners();
             generateQRCode();
+            renderAllTeamSections();
             initFirebase();
         }
 
@@ -685,6 +911,7 @@
             if (!firebaseConfig) {
                 updateConnectionStatus(false, "Mode local actif (Aperçu)");
                 renderResponsesTable();
+                updatePlanningStats();
                 return;
             }
 
@@ -705,16 +932,18 @@
                     if (user) {
                         updateConnectionStatus(true, "Synchronisé en temps réel");
                         subscribeToResponses();
+                        subscribeToTeamPlan();
                     }
                 });
             } catch (error) {
                 console.error("Erreur d'initialisation Firebase:", error);
                 updateConnectionStatus(false, "Mode hors-ligne");
                 renderResponsesTable();
+                updatePlanningStats();
             }
         }
 
-        // Écoute en temps réel de la collection publique de l'inventaire (Règles 1 et 2)
+        // Écoute en temps réel des réponses du sondage (Règles 1 et 2)
         function subscribeToResponses() {
             if (!db || !currentUser) return;
 
@@ -726,7 +955,6 @@
                     items.push({ id: docSnap.id, ...docSnap.data() });
                 });
 
-                // Tri en mémoire par date de création décroissante (Règle 2 : pas de orderBy Firestore)
                 items.sort((a, b) => {
                     const timeA = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.clientTimestamp || 0);
                     const timeB = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.clientTimestamp || 0);
@@ -736,10 +964,72 @@
                 allResponses = items;
                 updateDashboardStats();
                 renderResponsesTable();
+                refreshAssociatesDatalist();
+                updatePlanningStats();
             }, (error) => {
-                console.error("Erreur onSnapshot:", error);
+                console.error("Erreur onSnapshot réponses:", error);
                 showToast("Erreur lors de la synchronisation des réponses.", "error");
             });
+        }
+
+        // Écoute en temps réel du planning des équipes (Règle 1)
+        function subscribeToTeamPlan() {
+            if (!db || !currentUser) return;
+
+            const planDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'inventory_plans', 'main_plan');
+            onSnapshot(planDocRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    if (data.planJson) {
+                        try {
+                            const parsed = JSON.parse(data.planJson);
+                            if (parsed && Array.isArray(parsed.teams) && Array.isArray(parsed.relabeling) && Array.isArray(parsed.warehouse)) {
+                                teamPlan = parsed;
+                                renderAllTeamSections();
+                            }
+                        } catch (e) {
+                            console.error("Erreur de lecture du planning:", e);
+                        }
+                    }
+                }
+            }, (error) => {
+                console.error("Erreur onSnapshot planning:", error);
+            });
+        }
+
+        // Sauvegarde différée du planning dans Firestore
+        function scheduleSaveTeamPlan() {
+            const indicator = document.getElementById('teams-save-indicator');
+            if (indicator) {
+                indicator.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1 text-amber-500"></i> Enregistrement...`;
+            }
+
+            clearTimeout(savePlanTimeout);
+            savePlanTimeout = setTimeout(async () => {
+                if (!db || !currentUser) {
+                    if (indicator) {
+                        indicator.innerHTML = `<i class="fa-solid fa-check mr-1 text-emerald-600"></i> Sauvegardé (local)`;
+                    }
+                    return;
+                }
+
+                try {
+                    const planDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'inventory_plans', 'main_plan');
+                    await setDoc(planDocRef, {
+                        planJson: JSON.stringify(teamPlan),
+                        updatedAt: serverTimestamp(),
+                        updatedBy: currentUser.uid
+                    });
+                    if (indicator) {
+                        indicator.innerHTML = `<i class="fa-solid fa-cloud-check mr-1 text-emerald-600"></i> Synchronisé`;
+                    }
+                } catch (err) {
+                    console.error("Erreur sauvegarde planning:", err);
+                    if (indicator) {
+                        indicator.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1 text-brand-red"></i> Erreur synchro`;
+                    }
+                }
+            }, 600);
         }
 
         // Bascule entre Vue Associé et Vue Gestionnaire
@@ -775,6 +1065,31 @@
             }
         }
 
+        // Bascule entre les sous-onglets du tableau de bord Gestionnaire
+        function switchManagerTab(tabName) {
+            document.querySelectorAll('.manager-tab-btn').forEach(btn => {
+                if (btn.dataset.mtab === tabName) {
+                    btn.classList.remove('bg-slate-100', 'text-slate-700');
+                    btn.classList.add('bg-brand-black', 'text-white');
+                } else {
+                    btn.classList.remove('bg-brand-black', 'text-white');
+                    btn.classList.add('bg-slate-100', 'text-slate-700');
+                }
+            });
+
+            document.getElementById('mtab-responses').classList.toggle('hidden', tabName !== 'responses');
+            document.getElementById('mtab-teams').classList.toggle('hidden', tabName !== 'teams');
+            document.getElementById('mtab-qrcode').classList.toggle('hidden', tabName !== 'qrcode');
+
+            if (tabName === 'qrcode' && !qrGenerated) {
+                generateQRCode();
+            }
+            if (tabName === 'teams') {
+                refreshAssociatesDatalist();
+                updatePlanningStats();
+            }
+        }
+
         // Déverrouillage du tableau de bord Gestionnaire
         function unlockManager() {
             isManagerUnlocked = true;
@@ -785,12 +1100,12 @@
             }
             updateDashboardStats();
             renderResponsesTable();
+            renderAllTeamSections();
             showToast("Espace gestionnaire déverrouillé", "success");
         }
 
         // Gestion de la logique conditionnelle du formulaire et de la navigation
         function setupUIListeners() {
-            // Navigation entre Vue Associé et Vue Gestionnaire
             const navAssociateBtn = document.getElementById('nav-associate-btn');
             const navManagerBtn = document.getElementById('nav-manager-btn');
 
@@ -807,6 +1122,13 @@
                     switchView('manager');
                 });
             }
+
+            // Sous-onglets Gestionnaire
+            document.querySelectorAll('.manager-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    switchManagerTab(btn.dataset.mtab);
+                });
+            });
 
             // Radio : Participation (Oui / Non)
             document.querySelectorAll('input[name="participating"]').forEach(radio => {
@@ -885,35 +1207,51 @@
                 form.classList.remove('hidden');
             });
 
-            // Déverrouillage Gestionnaire
+            // Déverrouillage Gestionnaire (sans indice ni accès rapide)
             document.getElementById('pin-form').addEventListener('submit', (e) => {
                 e.preventDefault();
-                const pin = document.getElementById('manager-pin-input').value.trim();
+                const pinInput = document.getElementById('manager-pin-input');
+                const pin = pinInput.value.trim();
                 if (pin === '252033') {
+                    pinInput.value = '';
                     unlockManager();
                 } else {
-                    showToast("Code NIP incorrect. Indice : directeur ", "error");
+                    showToast("Code NIP incorrect.", "error");
                 }
             });
 
-            document.getElementById('quick-unlock-btn').addEventListener('click', (e) => {
-                e.preventDefault();
-                unlockManager();
-            });
-
             // Actions QR Code
-            document.getElementById('toggle-qr-panel-btn').addEventListener('click', () => {
-                document.getElementById('qr-panel').classList.toggle('hidden');
-            });
-
             document.getElementById('print-qr-btn').addEventListener('click', () => {
+                document.body.classList.remove('print-teams');
+                document.body.classList.add('print-qr');
                 window.print();
             });
 
             document.getElementById('download-qr-btn').addEventListener('click', downloadQRImage);
             document.getElementById('copy-link-btn').addEventListener('click', copyAppUrl);
 
-            // Filtres & Recherche du tableau
+            // Actions Planning des Équipes
+            document.getElementById('add-team-btn').addEventListener('click', () => {
+                if (teamPlan.teams.length >= 14) {
+                    showToast("Vous avez atteint le maximum de 14 équipes d'inventaire.", "error");
+                    return;
+                }
+                const nextNum = teamPlan.teams.length + 1;
+                teamPlan.teams.push(createDefaultTeam(nextNum));
+                renderAllTeamSections();
+                scheduleSaveTeamPlan();
+                showToast(`Équipe ${nextNum} ajoutée !`, "success");
+            });
+
+            document.getElementById('print-teams-btn').addEventListener('click', () => {
+                document.body.classList.remove('print-qr');
+                document.body.classList.add('print-teams');
+                window.print();
+            });
+
+            document.getElementById('export-teams-csv-btn').addEventListener('click', exportTeamsToCSV);
+
+            // Filtres & Recherche du tableau des réponses
             document.querySelectorAll('.filter-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.filter-btn').forEach(b => {
@@ -932,7 +1270,7 @@
                 renderResponsesTable();
             });
 
-            // Export CSV
+            // Export CSV sondage
             document.getElementById('export-csv-btn').addEventListener('click', exportToCSV);
 
             // Modal suppression
@@ -940,7 +1278,423 @@
             document.getElementById('confirm-delete-btn').addEventListener('click', confirmDeleteEntry);
         }
 
-        // Soumission & Validation du formulaire
+        // ==========================================
+        // FONCTIONS DE GESTION DES ÉQUIPES & HORAIRES
+        // ==========================================
+
+        // Calcul des minutes à partir d'une chaîne HH:MM
+        function parseTimeToMinutes(timeStr) {
+            if (!timeStr || !timeStr.includes(':')) return null;
+            const [h, m] = timeStr.split(':').map(Number);
+            if (isNaN(h) || isNaN(m)) return null;
+            return h * 60 + m;
+        }
+
+        // Calcul de la durée nette travaillée en minutes
+        function calculateSlotNetMinutes(slot) {
+            const start = parseTimeToMinutes(slot.startTime);
+            const end = parseTimeToMinutes(slot.endTime);
+            if (start === null || end === null) return 0;
+
+            let total = end - start;
+            if (total < 0) total += 24 * 60; // Gestion passage minuit au cas où
+
+            const bStart = parseTimeToMinutes(slot.breakStart);
+            const bEnd = parseTimeToMinutes(slot.breakEnd);
+            if (bStart !== null && bEnd !== null) {
+                let bDur = bEnd - bStart;
+                if (bDur < 0) bDur += 24 * 60;
+                if (bDur > 0 && bDur < total) {
+                    total -= bDur;
+                }
+            }
+            return Math.max(0, total);
+        }
+
+        // Formatage des minutes en "XhYY"
+        function formatMinutesToHours(mins) {
+            if (!mins || mins <= 0) return '0h00';
+            const h = Math.floor(mins / 60);
+            const m = mins % 60;
+            return `${h}h${String(m).padStart(2, '0')}`;
+        }
+
+        // Liste de tous les noms actuellement placés dans le planning
+        function getAllPlacedNamesSet() {
+            const placed = new Set();
+            const collect = (groups) => {
+                groups.forEach(g => {
+                    g.slots.forEach(s => {
+                        const clean = (s.name || '').trim().toLowerCase();
+                        if (clean) placed.add(clean);
+                    });
+                });
+            };
+            collect(teamPlan.teams);
+            collect(teamPlan.relabeling);
+            collect(teamPlan.warehouse);
+            return placed;
+        }
+
+        // Met à jour la liste d'autocomplétion des associés ayant répondu "Oui"
+        function refreshAssociatesDatalist() {
+            const datalist = document.getElementById('associates-datalist');
+            if (!datalist) return;
+
+            const placedSet = getAllPlacedNamesSet();
+            const participants = allResponses.filter(r => r.participating === 'Oui');
+
+            datalist.innerHTML = participants.map(p => {
+                const isPlaced = placedSet.has((p.fullName || '').trim().toLowerCase());
+                const statusLabel = isPlaced ? '✓ Déjà placé(e)' : 'Disponible';
+                const arrivalInfo = p.arrivalTime ? ` • ${p.arrivalTime}` : '';
+                return `<option value="${escapeHtml(p.fullName)}">${statusLabel}${arrivalInfo}</option>`;
+            }).join('');
+        }
+
+        // Met à jour les compteurs du planning
+        function updatePlanningStats() {
+            const participants = allResponses.filter(r => r.participating === 'Oui');
+            const placedSet = getAllPlacedNamesSet();
+
+            let totalFilledSlots = 0;
+            let totalNetMinutes = 0;
+
+            const scanGroups = (groups) => {
+                groups.forEach(g => {
+                    g.slots.forEach(s => {
+                        if ((s.name || '').trim()) {
+                            totalFilledSlots++;
+                        }
+                        totalNetMinutes += calculateSlotNetMinutes(s);
+                    });
+                });
+            };
+
+            scanGroups(teamPlan.teams);
+            scanGroups(teamPlan.relabeling);
+            scanGroups(teamPlan.warehouse);
+
+            let unplacedParticipants = 0;
+            participants.forEach(p => {
+                if (!placedSet.has((p.fullName || '').trim().toLowerCase())) {
+                    unplacedParticipants++;
+                }
+            });
+
+            const regEl = document.getElementById('plan-stat-registered');
+            const placedEl = document.getElementById('plan-stat-placed');
+            const unplacedEl = document.getElementById('plan-stat-unplaced');
+            const hoursEl = document.getElementById('plan-stat-hours');
+            const badgeEl = document.getElementById('team-count-badge');
+            const addBtn = document.getElementById('add-team-btn');
+
+            if (regEl) regEl.textContent = participants.length;
+            if (placedEl) placedEl.textContent = totalFilledSlots;
+            if (unplacedEl) unplacedEl.textContent = unplacedParticipants;
+            if (hoursEl) hoursEl.textContent = formatMinutesToHours(totalNetMinutes);
+            if (badgeEl) badgeEl.textContent = teamPlan.teams.length;
+
+            if (addBtn) {
+                if (teamPlan.teams.length >= 14) {
+                    addBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                } else {
+                    addBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            }
+        }
+
+        // Génère le HTML d'une ligne de membre (Capitaine, Associé, Directeur de support...)
+        function buildSlotRowHTML(section, groupIndex, slotIndex, slot) {
+            const isLeader = slot.role === 'Capitaine' || slot.role === 'Directeur de support';
+            const rowBg = slot.role === 'Capitaine'
+                ? 'bg-red-50/70'
+                : (slot.role === 'Directeur de support' ? 'bg-amber-50/80' : 'bg-white');
+            const badgeClass = slot.role === 'Capitaine'
+                ? 'bg-brand-red text-white'
+                : (slot.role === 'Directeur de support' ? 'bg-amber-600 text-white' : 'bg-slate-100 text-slate-700');
+
+            const netMins = calculateSlotNetMinutes(slot);
+            const netDisplay = formatMinutesToHours(netMins);
+
+            return `
+                <tr class="${rowBg} border-b border-slate-100 last:border-b-0">
+                    <td class="py-2 px-3 whitespace-nowrap">
+                        <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-extrabold ${badgeClass}">
+                            ${isLeader ? '<i class="fa-solid fa-star mr-1 text-[9px]"></i>' : ''}${escapeHtml(slot.role)}
+                        </span>
+                    </td>
+                    <td class="py-2 px-3 min-w-[180px]">
+                        <input type="text" list="associates-datalist"
+                            value="${escapeHtml(slot.name)}"
+                            placeholder="Choisir ou saisir un nom..."
+                            data-section="${section}" data-gidx="${groupIndex}" data-sidx="${slotIndex}" data-field="name"
+                            class="team-slot-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand-red">
+                    </td>
+                    <td class="py-2 px-2">
+                        <input type="time"
+                            value="${escapeHtml(slot.startTime)}"
+                            data-section="${section}" data-gidx="${groupIndex}" data-sidx="${slotIndex}" data-field="startTime"
+                            class="team-slot-input px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-brand-red">
+                    </td>
+                    <td class="py-2 px-2">
+                        <input type="time"
+                            value="${escapeHtml(slot.endTime)}"
+                            data-section="${section}" data-gidx="${groupIndex}" data-sidx="${slotIndex}" data-field="endTime"
+                            class="team-slot-input px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-brand-red">
+                    </td>
+                    <td class="py-2 px-2">
+                        <input type="time"
+                            value="${escapeHtml(slot.breakStart)}"
+                            data-section="${section}" data-gidx="${groupIndex}" data-sidx="${slotIndex}" data-field="breakStart"
+                            class="team-slot-input px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-brand-red">
+                    </td>
+                    <td class="py-2 px-2">
+                        <input type="time"
+                            value="${escapeHtml(slot.breakEnd)}"
+                            data-section="${section}" data-gidx="${groupIndex}" data-sidx="${slotIndex}" data-field="breakEnd"
+                            class="team-slot-input px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-brand-red">
+                    </td>
+                    <td class="py-2 px-3 text-right whitespace-nowrap">
+                        <span id="net-${section}-${groupIndex}-${slotIndex}" class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-extrabold text-xs">
+                            ${netDisplay}
+                        </span>
+                    </td>
+                </tr>
+            `;
+        }
+
+        // Génère le tableau d'une carte d'équipe ou station
+        function buildTeamTableHTML(section, groupIndex, slots) {
+            return `
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                                <th class="py-2 px-3">Rôle</th>
+                                <th class="py-2 px-3">Nom et Prénom</th>
+                                <th class="py-2 px-2">Entrée</th>
+                                <th class="py-2 px-2">Sortie</th>
+                                <th class="py-2 px-2">Début pause</th>
+                                <th class="py-2 px-2">Fin pause</th>
+                                <th class="py-2 px-3 text-right">Heures nettes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${slots.map((slot, sIdx) => buildSlotRowHTML(section, groupIndex, sIdx, slot)).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        // Rendu complet des 3 sections (14 Équipes max, 2 Stations Réétiquetage, 2 Équipes Entrepôt)
+        function renderAllTeamSections() {
+            // 1. Équipes d'inventaire (1 à 14)
+            const teamsContainer = document.getElementById('inventory-teams-container');
+            if (teamsContainer) {
+                teamsContainer.innerHTML = teamPlan.teams.map((team, gIdx) => {
+                    const filledCount = team.slots.filter(s => (s.name || '').trim()).length;
+                    const canDelete = teamPlan.teams.length > 1;
+                    return `
+                        <div class="team-card-print bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                            <div class="bg-slate-900 text-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5 flex-grow">
+                                    <span class="px-2.5 py-1 rounded-lg bg-brand-red text-white font-black text-xs uppercase shrink-0">
+                                        Équipe ${gIdx + 1}
+                                    </span>
+                                    <input type="text"
+                                        value="${escapeHtml(team.sector || '')}"
+                                        placeholder="Secteur / Zone (ex: Homme, Chaussures, Déco...)"
+                                        data-section="teams" data-gidx="${gIdx}"
+                                        class="team-sector-input w-full sm:max-w-xs px-3 py-1 rounded-lg bg-white/10 border border-white/20 text-white placeholder-slate-400 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-red">
+                                </div>
+                                <div class="flex items-center justify-between sm:justify-end gap-3">
+                                    <span class="text-xs font-bold text-slate-300">
+                                        Effectif : <strong class="text-white">${filledCount}/7</strong>
+                                    </span>
+                                    ${canDelete ? `
+                                        <button type="button" data-gidx="${gIdx}" class="remove-team-btn no-print px-2.5 py-1 rounded-lg bg-white/10 hover:bg-brand-red text-xs font-bold text-slate-200 hover:text-white transition cursor-pointer" title="Retirer cette équipe">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                            ${buildTeamTableHTML('teams', gIdx, team.slots)}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 2. Stations de Réétiquetage (Winners 252 & HomeSense 033)
+            const relabContainer = document.getElementById('relabeling-stations-container');
+            if (relabContainer) {
+                relabContainer.innerHTML = teamPlan.relabeling.map((station, gIdx) => {
+                    const headerBg = station.theme === 'red' ? 'bg-brand-red' : 'bg-brand-black';
+                    return `
+                        <div class="team-card-print bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                            <div class="${headerBg} text-white px-4 py-3 flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-tag text-white/80"></i>
+                                    <h5 class="text-xs sm:text-sm font-black uppercase tracking-wide">${escapeHtml(station.title)}</h5>
+                                </div>
+                                <span class="text-[11px] font-bold bg-white/15 px-2 py-0.5 rounded">2 max + Support</span>
+                            </div>
+                            ${buildTeamTableHTML('relabeling', gIdx, station.slots)}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 3. Équipes Entrepôt (1 & 2)
+            const warehouseContainer = document.getElementById('warehouse-teams-container');
+            if (warehouseContainer) {
+                warehouseContainer.innerHTML = teamPlan.warehouse.map((wh, gIdx) => {
+                    const filledCount = wh.slots.filter(s => (s.name || '').trim()).length;
+                    return `
+                        <div class="team-card-print bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                            <div class="bg-amber-700 text-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5 flex-grow">
+                                    <span class="px-2.5 py-1 rounded-lg bg-black/25 text-white font-black text-xs uppercase shrink-0">
+                                        ${escapeHtml(wh.name)}
+                                    </span>
+                                    <input type="text"
+                                        value="${escapeHtml(wh.sector || '')}"
+                                        placeholder="Zone Entrepôt..."
+                                        data-section="warehouse" data-gidx="${gIdx}"
+                                        class="team-sector-input w-full sm:max-w-xs px-3 py-1 rounded-lg bg-white/15 border border-white/25 text-white placeholder-amber-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-white">
+                                </div>
+                                <span class="text-xs font-bold text-amber-100">
+                                    Effectif : <strong class="text-white">${filledCount}/7</strong>
+                                </span>
+                            </div>
+                            ${buildTeamTableHTML('warehouse', gIdx, wh.slots)}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            attachTeamListeners();
+            refreshAssociatesDatalist();
+            updatePlanningStats();
+        }
+
+        // Attache les écouteurs sur les champs générés dynamiquement
+        function attachTeamListeners() {
+            // Modification d'un champ de membre (nom, entrée, sortie, pause)
+            document.querySelectorAll('.team-slot-input').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const { section, gidx, sidx, field } = e.target.dataset;
+                    const gIndex = Number(gidx);
+                    const sIndex = Number(sidx);
+
+                    if (teamPlan[section] && teamPlan[section][gIndex] && teamPlan[section][gIndex].slots[sIndex]) {
+                        const slot = teamPlan[section][gIndex].slots[sIndex];
+                        slot[field] = e.target.value;
+
+                        // Mise à jour en direct des heures nettes de la ligne
+                        const netEl = document.getElementById(`net-${section}-${gIndex}-${sIndex}`);
+                        if (netEl) {
+                            netEl.textContent = formatMinutesToHours(calculateSlotNetMinutes(slot));
+                        }
+
+                        if (field === 'name') {
+                            refreshAssociatesDatalist();
+                        }
+                        updatePlanningStats();
+                        scheduleSaveTeamPlan();
+                    }
+                });
+            });
+
+            // Modification du secteur d'une équipe
+            document.querySelectorAll('.team-sector-input').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const { section, gidx } = e.target.dataset;
+                    const gIndex = Number(gidx);
+                    if (teamPlan[section] && teamPlan[section][gIndex]) {
+                        teamPlan[section][gIndex].sector = e.target.value;
+                        scheduleSaveTeamPlan();
+                    }
+                });
+            });
+
+            // Suppression d'une équipe d'inventaire
+            document.querySelectorAll('.remove-team-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const gIndex = Number(e.currentTarget.dataset.gidx);
+                    if (teamPlan.teams.length <= 1) return;
+                    teamPlan.teams.splice(gIndex, 1);
+                    // Renumérotation propre des équipes
+                    teamPlan.teams.forEach((t, idx) => {
+                        t.id = `team-${idx + 1}`;
+                        t.name = `Équipe ${idx + 1}`;
+                    });
+                    renderAllTeamSections();
+                    scheduleSaveTeamPlan();
+                    showToast("Équipe supprimée.", "info");
+                });
+            });
+        }
+
+        // Exportation CSV du planning des équipes
+        function exportTeamsToCSV() {
+            const headers = [
+                "Catégorie",
+                "Équipe / Station",
+                "Secteur / Zone",
+                "Rôle",
+                "Nom et Prénom",
+                "Heure d'entrée",
+                "Heure de sortie",
+                "Début pause",
+                "Fin pause",
+                "Heures nettes"
+            ];
+
+            const rows = [];
+
+            const appendGroups = (categoryLabel, groups) => {
+                groups.forEach((g, idx) => {
+                    const groupName = g.name || g.title || `${categoryLabel} ${idx + 1}`;
+                    const sector = g.sector || g.badge || "";
+                    g.slots.forEach(s => {
+                        rows.push([
+                            categoryLabel,
+                            groupName,
+                            sector,
+                            s.role || "",
+                            s.name || "",
+                            s.startTime || "",
+                            s.endTime || "",
+                            s.breakStart || "",
+                            s.breakEnd || "",
+                            formatMinutesToHours(calculateSlotNetMinutes(s))
+                        ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(";"));
+                    });
+                });
+            };
+
+            appendGroups("Équipe Inventaire", teamPlan.teams);
+            appendGroups("Station Réétiquetage", teamPlan.relabeling);
+            appendGroups("Équipe Entrepôt", teamPlan.warehouse);
+
+            const csvContent = "\uFEFF" + [headers.join(";"), ...rows].join("\n");
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `Planning_Equipes_Inventaire_252_033_${new Date().toISOString().slice(0, 10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast("Planning des équipes exporté en CSV !", "success");
+        }
+
+        // Soumission & Validation du formulaire Associé
         async function handleFormSubmit(e) {
             e.preventDefault();
 
