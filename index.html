@@ -900,10 +900,42 @@
 
         // Initialisation immédiate des écouteurs UI avant toute opération réseau
         function initApp() {
+            loadLocalBackup();
             setupUIListeners();
             generateQRCode();
             renderAllTeamSections();
             initFirebase();
+        }
+
+        // Sauvegarde & Chargement local de secours (localStorage) pour éviter toute perte
+        function saveLocalBackup() {
+            try {
+                localStorage.setItem('inv252_responses', JSON.stringify(allResponses));
+                localStorage.setItem('inv252_teamPlan', JSON.stringify(teamPlan));
+            } catch (e) {
+                console.warn("Impossible d'écrire dans localStorage:", e);
+            }
+        }
+
+        function loadLocalBackup() {
+            try {
+                const savedResp = localStorage.getItem('inv252_responses');
+                if (savedResp) {
+                    const parsedResp = JSON.parse(savedResp);
+                    if (Array.isArray(parsedResp) && parsedResp.length > 0) {
+                        allResponses = parsedResp;
+                    }
+                }
+                const savedPlan = localStorage.getItem('inv252_teamPlan');
+                if (savedPlan) {
+                    const parsedPlan = JSON.parse(savedPlan);
+                    if (parsedPlan && Array.isArray(parsedPlan.teams)) {
+                        teamPlan = parsedPlan;
+                    }
+                }
+            } catch (e) {
+                console.warn("Impossible de lire localStorage:", e);
+            }
         }
 
         // Initialisation de Firebase en arrière-plan
@@ -920,26 +952,22 @@
                 auth = getAuth(app);
                 db = getFirestore(app);
 
-                // Utiliser signInAnonymously pour le projet externe inventaire252
-                // (et basculer directement sur Firestore si Authentication n'est pas encore activé)
                 try {
                     await signInAnonymously(auth);
                     onAuthStateChanged(auth, (user) => {
                         currentUser = user || { uid: 'guest-' + Date.now() };
-                        updateConnectionStatus(true, "Synchronisé en temps réel");
                         subscribeToResponses();
                         subscribeToTeamPlan();
                     });
                 } catch (authErr) {
                     console.warn("Auth anonyme non activée sur Firebase, connexion directe à Firestore:", authErr.code);
                     currentUser = { uid: 'guest-' + Date.now() };
-                    updateConnectionStatus(true, "Synchronisé en temps réel");
                     subscribeToResponses();
                     subscribeToTeamPlan();
                 }
             } catch (error) {
                 console.error("Erreur d'initialisation Firebase:", error);
-                updateConnectionStatus(false, "Mode hors-ligne");
+                updateConnectionStatus(false, "Erreur Firebase • Sauvegarde locale");
                 renderResponsesTable();
                 updatePlanningStats();
             }
@@ -964,13 +992,22 @@
                 });
 
                 allResponses = items;
+                saveLocalBackup();
+                updateConnectionStatus(true, "Synchronisé en temps réel (Cloud)");
                 updateDashboardStats();
                 renderResponsesTable();
                 refreshAssociatesDatalist();
                 updatePlanningStats();
             }, (error) => {
                 console.error("Erreur onSnapshot réponses:", error);
-                showToast("Erreur lors de la synchronisation des réponses.", "error");
+                if (error.code === 'permission-denied') {
+                    updateConnectionStatus(false, "Firestore bloqué (Vérifiez les Règles Firebase)");
+                    showToast("Accès Firestore refusé : activez le mode test dans les Règles Firebase.", "error");
+                } else {
+                    updateConnectionStatus(false, "Mode local (Firestore non créé)");
+                    showToast("Base Firestore introuvable : activez Firestore Database dans Firebase.", "error");
+                }
+                renderResponsesTable();
             });
         }
 
@@ -987,6 +1024,7 @@
                             const parsed = JSON.parse(data.planJson);
                             if (parsed && Array.isArray(parsed.teams) && Array.isArray(parsed.relabeling) && Array.isArray(parsed.warehouse)) {
                                 teamPlan = parsed;
+                                saveLocalBackup();
                                 renderAllTeamSections();
                             }
                         } catch (e) {
@@ -999,8 +1037,9 @@
             });
         }
 
-        // Sauvegarde différée du planning dans Firestore
+        // Sauvegarde différée du planning dans Firestore + localStorage
         function scheduleSaveTeamPlan() {
+            saveLocalBackup();
             const indicator = document.getElementById('teams-save-indicator');
             if (indicator) {
                 indicator.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1 text-amber-500"></i> Enregistrement...`;
@@ -1023,12 +1062,12 @@
                         updatedBy: currentUser.uid
                     });
                     if (indicator) {
-                        indicator.innerHTML = `<i class="fa-solid fa-cloud-check mr-1 text-emerald-600"></i> Synchronisé`;
+                        indicator.innerHTML = `<i class="fa-solid fa-cloud-check mr-1 text-emerald-600"></i> Synchronisé (Cloud)`;
                     }
                 } catch (err) {
                     console.error("Erreur sauvegarde planning:", err);
                     if (indicator) {
-                        indicator.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1 text-brand-red"></i> Erreur synchro`;
+                        indicator.innerHTML = `<i class="fa-solid fa-hard-drive mr-1 text-amber-600"></i> Sauvé localement (Cloud bloqué)`;
                     }
                 }
             }, 600);
@@ -1787,7 +1826,7 @@
             try {
                 if (db && currentUser) {
                     const responsesRef = collection(db, 'artifacts', appId, 'public', 'data', 'inventory_responses');
-                    if (editingDocId) {
+                    if (editingDocId && !editingDocId.startsWith('local-')) {
                         const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'inventory_responses', editingDocId);
                         await updateDoc(docRef, payload);
                         showToast("Ta réponse a été mise à jour !", "success");
@@ -1796,26 +1835,27 @@
                         payload.createdBy = currentUser.uid;
                         const docRef = await addDoc(responsesRef, payload);
                         editingDocId = docRef.id;
-                        showToast("Inscription enregistrée avec succès !", "success");
+                        showToast("Inscription enregistrée dans le Cloud !", "success");
                     }
                 } else {
-                    // Fallback en mémoire locale si aperçu sans Firebase
-                    if (editingDocId) {
-                        const idx = allResponses.findIndex(r => r.id === editingDocId);
-                        if (idx !== -1) allResponses[idx] = { ...allResponses[idx], ...payload };
-                    } else {
-                        editingDocId = 'local-' + Date.now();
-                        allResponses.unshift({ id: editingDocId, ...payload });
-                    }
-                    updateDashboardStats();
-                    renderResponsesTable();
-                    showToast("Inscription enregistrée (mode aperçu local).", "success");
+                    throw new Error("Base Firestore non connectée");
                 }
 
                 showConfirmationScreen(payload);
             } catch (error) {
-                console.error("Erreur lors de l'enregistrement:", error);
-                showToast("Une erreur est survenue lors de l'envoi. Réessaie.", "error");
+                console.error("Erreur lors de l'enregistrement Cloud, bascule en sauvegarde locale:", error);
+                if (editingDocId) {
+                    const idx = allResponses.findIndex(r => r.id === editingDocId);
+                    if (idx !== -1) allResponses[idx] = { ...allResponses[idx], ...payload };
+                } else {
+                    editingDocId = 'local-' + Date.now();
+                    allResponses.unshift({ id: editingDocId, ...payload });
+                }
+                saveLocalBackup();
+                updateDashboardStats();
+                renderResponsesTable();
+                showToast("Sauvé sur cet appareil (vérifiez les règles Firestore dans Firebase).", "info");
+                showConfirmationScreen(payload);
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.classList.remove('opacity-70');
@@ -2119,11 +2159,11 @@
             try {
                 if (db && currentUser && !idToDelete.startsWith('local-')) {
                     await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'inventory_responses', idToDelete));
-                } else {
-                    allResponses = allResponses.filter(r => r.id !== idToDelete);
-                    updateDashboardStats();
-                    renderResponsesTable();
                 }
+                allResponses = allResponses.filter(r => r.id !== idToDelete);
+                saveLocalBackup();
+                updateDashboardStats();
+                renderResponsesTable();
                 showToast("Réponse supprimée.", "success");
             } catch (error) {
                 console.error("Erreur suppression:", error);
